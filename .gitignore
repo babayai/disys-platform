@@ -7,3 +7,18 @@
 **/*.db
 __pycache__/
 .vscode/
+
+# Archives
+*.zip
+*.tar
+*.gz
+*.7z
+*.rar
+
+# OS / misc
+.DS_Store
+Thumbs.db
+
+# Python venv
+.venv/
+venv/
