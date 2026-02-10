@@ -1,0 +1,381 @@
+<!DOCTYPE HTML>
+<!--[if lt IE 7]>      <html class="no-js lt-ie9 lt-ie8 lt-ie7"> <![endif]-->
+<!--[if IE 7]>         <html class="no-js lt-ie9 lt-ie8"> <![endif]-->
+<!--[if IE 8]>         <html class="no-js lt-ie9"> <![endif]-->
+<!--[if gt IE 8]>      <html class="no-js"><![endif]-->
+<html lang="ru_RU">
+<head>
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>Page not found</title>
+    <meta content="" name="description">
+    <meta content="" name="keywords">
+    <meta content="index, follow" name="robots">
+    <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon"/>
+
+                        <meta property="og:image" content="http://sipuni.com/sipuni_logo.png"/>
+            <link rel="image_src" href="http://sipuni.com/sipuni_logo.png"/>
+            
+            <link href="/bootstrap/css/bootstrap.min.css?v595" type="text/css" rel="stylesheet"/>
+
+        <link href="/idealats/css/style.css?v595" type="text/css" rel="stylesheet"/>
+        <link href="/idealats/css/new-style.css?v595" type="text/css" rel="stylesheet"/>
+        <link href="/idealats/css/login.css?v595" rel="stylesheet" media="screen">
+        <link href="/idealats/css/forms.css?v595" rel="stylesheet" media="screen">
+                    <link href="/idealats/css/tables.css?v595" rel="stylesheet" media="screen">
+                <link href="/idealats/css/styles.css?v595" rel="stylesheet" media="screen">
+        
+        
+        
+        <meta name="viewport" content="width=device-width">
+
+        
+        <script src="/idealats/js/vendor/jquery.js?v595"></script>
+        <script src="/bootstrap/js/bootstrap.min.js?v595"></script>
+        <script src="/idealats/js/scripts.js?v595"></script>
+    
+    <script>
+        var env = 'prod';
+        var urlPrefix = '';
+        var locale = 'ru_RU';
+        var lang = 'ru';
+            </script>
+
+    
+
+    <meta name="facebook-domain-verification" content="h8hz3vjdthpfauq24llmmcmlf9q2tx" />
+
+    <script type="text/javascript">
+        !function(){
+            var t=document.createElement("script");
+            t.type="text/javascript",
+                t.async=!0,
+                t.src="https://vk.com/js/api/openapi.js?167",
+                t.onload=function(){
+                    VK.Retargeting.Init("VK-RTRG-468651-1LpDB"),
+                        VK.Retargeting.Hit()
+                },
+                document.head.appendChild(t)
+        }();
+    </script>
+    <noscript>
+        <img src="https://vk.com/rtrg?p=VK-RTRG-468651-1LpDB" style="position:fixed; left:-999px;" alt=""/>
+    </noscript>
+
+
+    
+    <meta name="google-translate-customization" content="7442bc2268c1d93e-3669c3954f2e36a6-g5961dd44cc976a20-a"/>
+</head>
+<body class="">
+    <!-- Yandex.Metrika counter -->
+    <script type="text/javascript" >
+        (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+            m[i].l=1*new Date();
+            for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+            k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+        (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
+
+        ym(18836308, "init", {
+            clickmap:true,
+            trackLinks:true,
+            accurateTrackBounce:true,
+            webvisor:true
+        });
+    </script>
+    <noscript><div><img src="https://mc.yandex.ru/watch/18836308" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+    <!-- /Yandex.Metrika counter -->
+
+    
+            <header>
+    <div class="navigation row-fluid" >
+        
+                    <div class="pull-left">
+                                    <a class="logo" href="/ru_RU/">
+                        <img src="/idealats/img/logo.svg?v595" alt="">
+                    </a>
+                
+                            </div>
+        
+        
+        
+            <div class="pull-left menu-top">
+
+                
+
+
+            
+    
+
+                                                    <ul class="main-nav nav nav-pills">
+                                    <li class="menu_item"><a href="/ru_RU/crm/amocrm" >Интеграция с amoCRM</a></li>
+        <li class="menu_item"><a href="/ru_RU/price" >Цены</a></li>
+        <li class="menu_item"><a href="/ru_RU/partners-list" >Партнеры</a></li>
+        <li class="menu_item"><a href="/ru_RU/blog" >Кейсы</a></li>
+    
+<script>
+    $(document).ready(function(){
+        // Highlight some menu items
+        var in_path = function(substring){
+            return window.location.pathname.match(new RegExp(substring)) !== null;
+        }
+
+        var a_from_path = function(path){
+            return $('li.menu_item>a[href$="'+path+'"]');
+        }
+
+        // calls
+        if(in_path('/statistic')){
+            a_from_path('/statistic').addClass('active');
+        }
+
+        // numbers
+        if(in_path('/numbers')){
+            var $numbers = a_from_path('/numbers/');
+            if($numbers.length){
+                a_from_path('/settings/').removeClass('active');
+                $numbers.addClass('active');
+            }
+        }
+    });
+</script>
+
+                    </ul>
+                
+                            </div>
+
+            <div class="pull-right menu-top">
+                                                                            <div class="phones-top wfx">
+                                                            <div class="h-phone">
+                                    <a href="tel:+7 (499) 647-47-47" class="ct_phone">+7 (499) 647-47-47</a>
+                                </div>
+                                                    </div>
+                                                    <div class="usr">
+                                <a href="/ru_RU/register" class="bt-g">Подключиться</a>
+                                <a href="/ru_RU/login" class="bt-b">Вход</a>
+                            </div>
+                        
+                                                                </div>
+
+        
+    </div>
+
+                        <div class="s-line b0">
+                <div class="row">
+                    <div class="col-3 s-blue">&nbsp;</div>
+                    <div class="col-3 s-green">&nbsp;</div>
+                    <div class="col-3 s-yellow">&nbsp;</div>
+                    <div class="col-3 s-red">&nbsp;</div>
+                </div>
+            </div>
+            
+</header>
+    
+
+                
+    <div id="circle-grid" class="wrapper layout">
+            <h2>404. Page not found</h2>
+    </div>
+
+    
+
+            
+    <div class="s-footer">
+    <div class="s-line">
+        <div class="row">
+            <div class="col-3 s-blue">&nbsp;</div>
+            <div class="col-3 s-green">&nbsp;</div>
+            <div class="col-3 s-yellow">&nbsp;</div>
+            <div class="col-3 s-red">&nbsp;</div>
+        </div>
+    </div>
+                 <div class="s-container">
+                        <div class="row">
+                <div class="col-10">
+                  <div class="row links">
+                                            <div class="col-3 lnk">
+                            <a href="/ru_RU/about">О проекте</a>
+                            <a href="/ru_RU/info/jobs">Вакансии <sup>2</sup></a>
+                            <a href="/ru_RU/documents">Документы</a>
+                            <a href="/ru_RU/blog">Блог</a>
+                        </div>
+                        <div class="col-3 lnk">
+                            <a href="/ru_RU/crm/integration">Интеграции с CRM</a>
+                            <a href="/ru_RU/price">Цены</a>
+                            <a href="/extension/index.html" target="_blank">Онлайн-телефон</a>
+                            <a href="/ru_RU/equipment">Оборудование</a>
+                        </div>
+                        <div class="col-3 lnk">
+                            <a href="/ru_RU/virtual-pbx/opportunities">Возможности</a>
+                            <a href="/ru_RU/IP-telephony">IP-телефония</a>
+                            <a href="/ru_RU/numbers">Номера</a>
+                        </div>
+                        <div class="col-3 lnk">
+                            <a href="/ru_RU/partners">Партнеры</a>
+                            <a href="//help.sipuni.com/" target="_blank">Помощь</a>
+                            <a href="/ru_RU/contacts">Контакты</a>
+                        </div>
+                                      </div>
+                </div>
+                <div class="col-2 s-right">
+                  <div class="s-left">
+                    <div id="s-phone" class="ct_phone">
+                                                    Поддержка
+                                            </div>
+                    <div class="social" style="text-align: center;">
+                        <a href="https://chat.sipuni.com/tgsite" target="_blank"><img src="/idealats/images/social/tg_new.svg" /></a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+                                <div class="row s-bottom">
+                    <div class="col-7"><span class="sip">© Sipuni.com, 2026 <!--<br>Российско-шведская компания Sipuni</span>--></div><div class="col-5 s-right">
+                          <div class="s-left"></div>
+                    </div>
+                  </div>
+                        
+
+        </div>
+    </div>
+    
+            <script src="/idealats/js/circles.js?v595"></script>
+    
+    
+            <!-- google analytics -->
+        <script type="text/javascript">
+            if(!document.cookie.match(/_su_staff/)){
+                    (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+                    (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+                        m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+                })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+
+                ga('create', 'UA-3786987-8', 'auto');
+                                ga('require', 'displayfeatures');
+                ga('require', 'linkid', 'linkid.js');
+                ga('send', 'pageview');
+            }else{
+                window.ga = function(i,s,o,g,r,a,m){};
+            }
+
+        </script>
+        <!-- /google -->
+
+        <!-- Yandex.Metrika counter -->
+        <script type="text/javascript">
+            if(!document.cookie.match(/_su_staff/)){
+                (function (d, w, c) {
+                    (w[c] = w[c] || []).push(function() {
+                        try {
+                            var yaParams = {};
+                                                        w.yaCounter18836308 = new Ya.Metrika({id:18836308,
+                                webvisor:true,
+                                clickmap:true,
+                                trackLinks:true,
+                                accurateTrackBounce:true,
+                                params:yaParams||{}
+                            });
+                                                    } catch(e) { }
+                    });
+
+                    var n = d.getElementsByTagName("script")[0],
+                            s = d.createElement("script"),
+                            f = function () { n.parentNode.insertBefore(s, n); };
+                    s.type = "text/javascript";
+                    s.async = true;
+                    s.src = (d.location.protocol == "https:" ? "https:" : "http:") + "//mc.yandex.ru/metrika/watch.js";
+
+                    if (w.opera == "[object Opera]") {
+                        d.addEventListener("DOMContentLoaded", f, false);
+                    } else { f(); }
+                })(document, window, "yandex_metrika_callbacks");
+            }
+        </script>
+        <noscript><div><img src="//mc.yandex.ru/watch/18836308" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+        <!-- /Yandex.Metrika counter -->
+
+        <!--LiveInternet counter--><script type="text/javascript"><!--
+        new Image().src = "//counter.yadro.ru/hit?r"+
+                escape(document.referrer)+((typeof(screen)=="undefined")?"":
+                ";s"+screen.width+"*"+screen.height+"*"+(screen.colorDepth?
+                        screen.colorDepth:screen.pixelDepth))+";u"+escape(document.URL)+
+                ";"+Math.random();//--></script>
+        <!--/LiveInternet-->
+
+        <!--LiveInternet logo--><a style="display: none;" href="http://www.liveinternet.ru/click"
+                                   target="_blank"><img src="//counter.yadro.ru/logo?44.7"
+                                                        title="LiveInternet"
+                                                        alt="" border="0" width="31" height="31"/></a>
+        <!--/LiveInternet-->
+    
+    
+        
+
+            <!-- Pixel -->
+            <script type="text/javascript">
+                (function (d, w) {
+                    var n = d.getElementsByTagName("script")[0],
+                        s = d.createElement("script");
+                    s.type = "text/javascript";
+                    s.async = true;
+                    s.src = "https://qoopler.ru/index.php?ref="+d.referrer+"&page=" + encodeURIComponent(w.location.href);
+                    n.parentNode.insertBefore(s, n);
+                })(document, window);
+            </script>
+            <!-- /Pixel -->
+        
+        <script type="text/javascript" id="amo_pixel_identifier_js" async="async" src="https://piper.amocrm.com/pixel/js/identifier/pixel_identifier.js"></script>
+
+    
+    <script>
+        $('#button_navbar_block_register').on('click', function() {
+            if (window.fbq !== undefined) {
+                fbq('track', 'ButtonTryfree');
+            }
+        });
+    </script>
+
+    <script>
+        (function(w, d, s, h, id) {
+            w.roistatProjectId = id; w.roistatHost = h;
+            var p = d.location.protocol == "https:" ? "https://" : "http://";
+            var u = /^.*roistat_visit=[^;]+(.*)?$/.test(d.cookie) ? "/dist/module.js" : "/api/site/1.0/"+id+"/init?referrer="+encodeURIComponent(d.location.href);
+            var js = d.createElement(s); js.charset="UTF-8"; js.async = 1; js.src = p+h+u; var js2 = d.getElementsByTagName(s)[0]; js2.parentNode.insertBefore(js, js2);
+        })(window, document, 'script', 'cloud.roistat.com', '0cdec98cec5f6d9fb38b33807bac8e2c');
+    </script>
+
+    
+
+    <script>
+        var urls = [
+            '/ru_RU/statistic',
+            '/ru_KZ/statistic',
+            '/ru_RU/tree',
+            '/ru_RU/monitoring',
+            '/ru_KZ/monitoring',
+            'stats.sipuni.com'
+        ];
+
+        let sett_pathName = 'ru_RU/settings';
+        let pay_pathName = 'ru_RU/payment';
+
+        let ct_pathName = window.location.pathname;
+        let ct_host = window.location.host;
+
+        if (ct_pathName.includes(sett_pathName)) {
+            $('.ct_phone').addClass('ct1_phone');
+            $('.ct_phone').removeClass('ct_phone');
+        }
+        if (ct_pathName.includes(pay_pathName)) {
+            $('.ct_phone').addClass('ct1_phone');
+            $('.ct_phone').removeClass('ct_phone');
+        }
+
+        if ( (urls.indexOf(ct_pathName) != -1) || ( urls.indexOf(ct_host) != -1) ) {
+            $('.ct_phone').addClass('ct1_phone');
+            $('.ct_phone').removeClass('ct_phone');
+        }
+    </script>
+
+    
+    
+</body>
+</html>

@@ -1,0 +1,76 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: disys_db
+    restart: always
+    environment:
+      POSTGRES_USER: alsogg
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: disys_leads
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - disys_network
+
+  leadgen:
+    build: ./leadgen
+    container_name: disys_leadgen
+    restart: always
+    env_file: ./leadgen/.env
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://alsogg:password123@db/disys_leads
+    volumes:
+      - ./leadgen/google_creds.json:/app/google_creds.json
+    depends_on:
+      - db
+    networks:
+      - disys_network
+
+  landing:
+    image: nginx:alpine
+    container_name: disys_landing
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./landing:/usr/share/nginx/html
+      - ./landing/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      # Внимание: здесь нет :ro, чтобы Docker мог создать папку
+      - ./miniapp/static:/usr/share/nginx/html/static
+    depends_on:
+      - leadgen
+    networks:
+      - disys_network
+
+  miniapp:
+    build: ./miniapp
+    container_name: disys_miniapp
+    restart: always
+    environment:
+      # Токен Avalis
+      BOT_TOKEN: "8374563510:AAFgRHlYNp7LWPKzcqYwEBc4bUmVuPPn6m4"
+      WEBAPP_URL: "https://shop.disys.uz"
+    volumes:
+      - ./miniapp/static/pics:/app/static/pics
+      - ./miniapp/data:/app/data
+    networks:
+      - disys_network
+
+  orderbot:
+    build: ./orderbot
+    container_name: disys_orderbot
+    restart: always
+    environment:
+      BOT_TOKEN: "8569283096:AAH19JnBHvazrndYrtI4sqdpJpkH7yPY5bI"
+    networks:
+      - disys_network
+
+networks:
+  disys_network:
+    driver: bridge
+
+volumes:
+  postgres_data:

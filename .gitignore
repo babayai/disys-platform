@@ -1,0 +1,9 @@
+# Secrets
+**/google_creds.json
+**/.env
+.env
+
+# Local DB / cache
+**/*.db
+__pycache__/
+.vscode/

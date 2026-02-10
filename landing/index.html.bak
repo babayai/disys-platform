@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DISYS | Digital Systems Syndicate</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'tech-accent': '#3b82f6',
+                        'tech-cyan': '#06b6d4',
+                        'tech-pink': '#ec4899',
+                    },
+                    animation: {
+                        'fade-in-up': 'fadeInUp 0.8s ease-out',
+                        'marquee': 'marquee 25s linear infinite',
+                    },
+                    keyframes: {
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        marquee: {
+                            '0%': { transform: 'translateX(0%)' },
+                            '100%': { transform: 'translateX(-100%)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #020203; color: #fff; overflow-x: hidden; }
+        .premium-glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.05); }
+        .text-glow-blue { text-shadow: 0 0 30px rgba(59, 130, 246, 0.5); }
+        .h1-responsive { font-size: clamp(2.5rem, 5vw, 4.5rem); line-height: 1.1; }
+        .watermark-hero { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 20vw; font-weight: 900; color: rgba(255,255,255,0.02); pointer-events: none; z-index: 0; white-space: nowrap; }
+        
+        #parallax-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: hidden; }
+        .parallax-layer { position: absolute; top: -10%; left: -10%; width: 120%; height: 120%; }
+        
+        .arch-line { position: absolute; width: 1px; background: linear-gradient(to bottom, transparent, rgba(59, 130, 246, 0.2), transparent); }
+        .arch-cross { position: absolute; width: 10px; height: 10px; }
+        .arch-cross::before, .arch-cross::after { content: ''; position: absolute; background: rgba(59, 130, 246, 0.4); }
+        .arch-cross::before { top: 4px; left: 0; width: 10px; height: 1px; }
+        .arch-cross::after { top: 0; left: 4px; width: 1px; height: 10px; }
+        .arch-data { position: absolute; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: rgba(59, 130, 246, 0.3); letter-spacing: 2px; }
+
+        #mobile-menu { transition: opacity 0.3s ease-in-out, visibility 0.3s; opacity: 0; visibility: hidden; }
+        #mobile-menu.menu-visible { opacity: 1; visibility: visible; }
+        .lang-btn { cursor: pointer; transition: all 0.3s; opacity: 0.5; }
+        .lang-btn.active { opacity: 1; color: #3b82f6; font-weight: 900; }
+        .lang-btn:hover { opacity: 1; }
+        
+        .pkg-list li { position: relative; padding-left: 20px; margin-bottom: 8px; font-size: 0.95rem; color: #d1d5db; }
+        .pkg-list li::before { content: '>'; position: absolute; left: 0; color: #3b82f6; font-family: 'JetBrains Mono', monospace; font-weight: bold; }
+        
+        .reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s ease-out; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+        
+        .promo-tab.active { background: rgba(59, 130, 246, 0.1); border-left-color: #3b82f6; }
+        .promo-tab.active .tab-title { color: white; }
+        .promo-tab.active .tab-step { color: #3b82f6; }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #020203; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #555; }
+        
+        .partner-logo { height: 40px; width: auto; opacity: 0.5; transition: opacity 0.3s; }
+        .partner-logo:hover { opacity: 1; }
+    </style>
+</head>
+<body class="antialiased selection:bg-tech-accent/30 selection:text-white">
+
+    <div id="parallax-bg">
+        <div class="parallax-layer" data-speed="0.05" id="layer-1"></div> 
+        <div class="parallax-layer" data-speed="0.1" id="layer-2"></div>  
+        <div class="parallax-layer" data-speed="0.2" id="layer-3"></div>  
+    </div>
+
+    <div class="hero-light-beam"></div>
+    
+    <nav class="fixed top-0 w-full z-50 px-6 py-5 bg-[#020203]/90 backdrop-blur-xl border-b border-white/5 transition-all duration-300">
+        <div class="max-w-[1400px] mx-auto flex justify-between items-center">
+            
+            <a href="#" class="flex items-center gap-2 group relative z-50" aria-label="DISYS Home">
+                <img src="img/logo.svg" alt="DISYS Logo" class="h-10 md:h-12 w-auto object-contain hover:brightness-125 transition-all duration-300 drop-shadow-[0_0_15px_rgba(59,130,246,0.3)]">
+            </a>
+            
+            <div class="hidden lg:flex items-center space-x-12">
+                <div class="flex space-x-12 text-sm font-bold uppercase tracking-[0.2em] text-gray-400">
+                    <a href="#reality" data-i18n="nav_problem" class="hover:text-white transition duration-300 relative group">Проблема</a>
+                    <a href="#packages" data-i18n="nav_packages" class="hover:text-white transition duration-300 relative group">Цены</a>
+                    <a href="#architecture" data-i18n="nav_tech" class="hover:text-white transition duration-300 relative group">Технологии</a>
+                    <a href="#promotion" data-i18n="nav_promo" class="hover:text-white transition duration-300 relative group">Маркетинг</a>
+                </div>
+                <div class="flex items-center space-x-3 border-l border-white/10 pl-8 font-mono text-xs">
+                    <span onclick="setLang('ru')" id="lang-ru" class="lang-btn active">RU</span>
+                    <span class="text-white/20">|</span>
+                    <span onclick="setLang('uz')" id="lang-uz" class="lang-btn">UZ</span>
+                </div>
+            </div>
+
+            <a href="#contact" class="hidden lg:flex items-center justify-center w-60 premium-glass py-4 rounded-sm text-sm font-bold uppercase tracking-widest text-white hover:bg-white hover:text-black transition-all duration-300 relative z-50 group border-tech-accent/30">
+                <span class="group-hover:hidden">[ <span data-i18n="nav_cta">Аудит проекта</span> ]</span>
+                <span class="hidden group-hover:inline text-tech-accent font-black">Audit -></span>
+            </a>
+
+            <button id="mobile-menu-btn" class="lg:hidden text-white z-50 focus:outline-none p-2" aria-label="Toggle Menu">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+            </button>
+        </div>
+
+        <div id="mobile-menu" class="fixed inset-0 bg-[#020203]/95 backdrop-blur-2xl z-40 flex flex-col items-center justify-center space-y-12">
+            <a href="#reality" data-i18n="nav_problem" class="text-3xl font-bold uppercase tracking-widest text-gray-300 hover:text-tech-accent transition-colors" onclick="toggleMenu()">Проблема</a>
+            <a href="#packages" data-i18n="nav_packages" class="text-3xl font-bold uppercase tracking-widest text-gray-300 hover:text-tech-accent transition-colors" onclick="toggleMenu()">Цены</a>
+            <a href="#architecture" data-i18n="nav_tech" class="text-3xl font-bold uppercase tracking-widest text-gray-300 hover:text-tech-accent transition-colors" onclick="toggleMenu()">Технологии</a>
+            <a href="#promotion" data-i18n="nav_promo" class="text-3xl font-bold uppercase tracking-widest text-gray-300 hover:text-tech-accent transition-colors" onclick="toggleMenu()">Маркетинг</a>
+            
+            <div class="flex items-center space-x-6 font-mono text-xl">
+                <span onclick="setLang('ru'); toggleMenu()" class="lang-btn text-gray-500 hover:text-white">RU</span>
+                <span onclick="setLang('uz'); toggleMenu()" class="lang-btn text-gray-500 hover:text-white">UZ</span>
+            </div>
+
+            <a href="#contact" class="premium-glass px-12 py-5 text-xl font-bold uppercase tracking-widest text-white hover:bg-white hover:text-black transition-all" onclick="toggleMenu()">
+                <span data-i18n="nav_cta">Аудит проекта</span>
+            </a>
+        </div>
+    </nav>
+
+    <section class="relative min-h-screen flex flex-col items-center justify-start pt-28 md:pt-36 px-6 text-center max-w-[1400px] mx-auto z-10 pointer-events-none">
+        
+        <div class="watermark-hero select-none">DISYS</div>
+        
+        <div class="relative z-10 mt-12 md:mt-16 pointer-events-auto animate-fade-in-up">
+            <div class="mb-8 inline-flex items-center gap-3 px-6 py-3 border border-tech-accent/30 bg-tech-accent/5 rounded-full font-mono text-xs font-bold uppercase tracking-[0.2em] text-tech-accent shadow-[0_0_15px_-5px_rgba(59,130,246,0.3)]">
+                <span class="relative flex h-2 w-2">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-tech-accent opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-2 w-2 bg-tech-accent"></span>
+                </span>
+                <span data-i18n="badge_target">DISYS v.1.0: Официальный запуск в Ташкенте</span>
+            </div>
+            
+            <h1 class="h1-responsive font-black mb-10 text-white tracking-tighter drop-shadow-2xl">
+                <span data-i18n="hero_title_1">МАРКЕТИНГ И ЦИФРОВИЗАЦИЯ.</span><br> 
+                <span data-i18n="hero_title_2" class="text-transparent bg-clip-text bg-gradient-to-r from-blue-500 via-blue-300 to-white text-glow-blue">СТРОИМ СИСТЕМУ РОСТА.</span>
+            </h1>
+            
+            <p data-i18n="hero_desc" class="text-xl md:text-2xl text-gray-400 max-w-4xl mx-auto mb-16 font-light leading-relaxed">
+                Находим клиентов в Meta, Google и Telegram. Внедряем CRM и умных ботов, чтобы ни одна заявка не потерялась. Превращаем хаос в системную прибыль.
+            </p>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-6xl mx-auto mb-20 w-full">
+                <div class="premium-glass p-8 group hover:border-tech-accent/50">
+                    <div class="text-white font-black text-4xl md:text-6xl mb-3 font-mono group-hover:text-tech-accent transition duration-300">-40%</div>
+                    <div data-i18n="stat_1" class="text-xs md:text-sm font-bold uppercase text-gray-500 tracking-[0.2em] group-hover:text-gray-300">Оптимизация бюджета</div>
+                </div>
+                <div class="premium-glass p-8 group hover:border-tech-accent/50">
+                    <div class="text-white font-black text-4xl md:text-6xl mb-3 font-mono group-hover:text-tech-accent transition duration-300">+30%</div>
+                    <div data-i18n="stat_2" class="text-xs md:text-sm font-bold uppercase text-gray-500 tracking-[0.2em] group-hover:text-gray-300">Рост продаж</div>
+                </div>
+                <div class="premium-glass p-8 group hover:border-tech-accent/50">
+                    <div class="text-white font-black text-4xl md:text-6xl mb-3 font-mono group-hover:text-tech-accent transition duration-300">30</div>
+                    <div data-i18n="stat_3" class="text-xs md:text-sm font-bold uppercase text-gray-500 tracking-[0.2em] group-hover:text-gray-300">Пилотный запуск</div>
+                </div>
+                <div class="premium-glass p-8 group bg-tech-accent/10 border-tech-accent/30 hover:bg-tech-accent/20">
+                    <div class="text-tech-accent font-black text-4xl md:text-6xl mb-3 font-mono">0</div>
+                    <div data-i18n="stat_4" class="text-xs md:text-sm font-bold uppercase text-gray-400 tracking-[0.2em] group-hover:text-white">Прозрачные отчеты</div>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-6 justify-center items-center font-mono uppercase">
+                <a href="#packages" data-i18n="btn_audit" class="w-full sm:w-auto bg-tech-accent hover:bg-blue-600 text-white px-12 py-6 rounded-sm font-bold text-sm tracking-widest transition-all shadow-[0_0_40px_-10px_rgba(59,130,246,0.6)] hover:-translate-y-1">
+                    > Выбрать решение
+                </a>
+                <a href="#contact" data-i18n="btn_test" class="w-full sm:w-auto border border-white/10 hover:border-white/40 text-gray-300 hover:text-white px-12 py-6 rounded-sm font-bold text-sm tracking-widest transition-all hover:bg-white/5">
+                    Получить аудит
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-16 border-y border-white/5 bg-black/20 overflow-hidden relative z-20 reveal">
+        <div class="max-w-[1400px] mx-auto px-6 mb-10 text-center">
+            <p class="font-mono text-xs uppercase tracking-[0.3em] text-gray-500">
+                INTEGRATION STACK: СТРОИМ СИСТЕМЫ НА БАЗЕ
+            </p>
+        </div>
+        <div class="relative flex overflow-x-hidden group">
+            <div class="absolute top-0 left-0 w-20 md:w-40 h-full bg-gradient-to-r from-[#020203] to-transparent z-10"></div>
+            <div class="absolute top-0 right-0 w-20 md:w-40 h-full bg-gradient-to-l from-[#020203] to-transparent z-10"></div>
+            <div class="animate-marquee whitespace-nowrap flex items-center gap-20 px-8">
+                <img src="img/partner1.svg" alt="Apex" class="partner-logo" loading="lazy">
+                <img src="img/partner2.svg" alt="Lidhub" class="partner-logo" loading="lazy">
+                <img src="img/partner3.svg" alt="Google" class="partner-logo" loading="lazy">
+                <img src="img/partner4.svg" alt="Yandex" class="partner-logo" loading="lazy">
+                <img src="img/partner5.svg" alt="Meta" class="partner-logo" loading="lazy">
+                <img src="img/partner6.svg" alt="AmoCRM" class="partner-logo" loading="lazy">
+                <img src="img/partner7.svg" alt="Telegram" class="partner-logo" loading="lazy">
+                <img src="img/partner8.svg" alt="Telegram" class="partner-logo" loading="lazy">
+            </div>
+        </div>
+    </section>
+
+    <section class="py-20 px-6 max-w-[1400px] mx-auto reveal relative z-20">
+        <div class="text-center mb-16">
+            <h2 data-i18n="ind_title" class="text-3xl md:text-5xl font-black uppercase text-white mb-6">ВАША НИША — НАШЕ РЕШЕНИЕ</h2>
+            <p data-i18n="ind_sub" class="text-gray-400 text-lg max-w-2xl mx-auto">Выбирайте инструменты, которые уже приносят прибыль вашим конкурентам.</p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-8">
+            <div class="premium-glass p-10 group relative overflow-hidden transition-all duration-500 hover:border-tech-pink/50 hover:shadow-[0_0_40px_-10px_rgba(255,75,141,0.2)] flex flex-col justify-between h-full">
+                <div class="absolute -right-10 -top-10 w-32 h-32 bg-tech-pink/10 rounded-full blur-[50px] transition-all group-hover:bg-tech-pink/20"></div>
+                <div>
+                    <div class="text-tech-pink drop-shadow-[0_0_10px_rgba(255,75,141,0.5)] mb-6">
+                        <svg class="w-14 h-14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+                    </div>
+                    <div class="font-mono text-xs text-tech-pink/80 mb-2 uppercase tracking-[0.2em]">E-COMMERCE</div>
+                    <h3 data-i18n="ind_1_t" class="text-2xl font-black text-white uppercase tracking-tight mb-4">Магазины и Шоурумы</h3>
+                    <p data-i18n="ind_1_d" class="text-lg text-gray-300 leading-relaxed font-light mb-8">
+                        Устали отвечать на «Сколько стоит?» в Direct? Мы переводим клиентов в Telegram-магазин.
+                    </p>
+                </div>
+                <a href="#contact" class="text-sm font-bold uppercase tracking-widest text-tech-pink hover:text-white transition-colors">Посмотреть сценарий внедрения →</a>
+            </div>
+
+            <div class="premium-glass p-10 group relative overflow-hidden transition-all duration-500 hover:border-tech-cyan/50 hover:shadow-[0_0_40px_-10px_rgba(6,182,212,0.2)] flex flex-col justify-between h-full">
+                <div class="absolute -right-10 -top-10 w-32 h-32 bg-tech-cyan/10 rounded-full blur-[50px] transition-all group-hover:bg-tech-cyan/20"></div>
+                <div>
+                    <div class="text-tech-cyan drop-shadow-[0_0_10px_rgba(6,182,212,0.5)] mb-6">
+                        <svg class="w-14 h-14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    </div>
+                    <div class="font-mono text-xs text-tech-cyan/80 mb-2 uppercase tracking-[0.2em]">SERVICE</div>
+                    <h3 data-i18n="ind_2_t" class="text-2xl font-black text-white uppercase tracking-tight mb-4">Клиники и Бьюти</h3>
+                    <p data-i18n="ind_2_d" class="text-lg text-gray-300 leading-relaxed font-light mb-8">
+                        Администратор забыл записать или напомнить? Наш бот ведет запись 24/7.
+                    </p>
+                </div>
+                <a href="#contact" class="text-sm font-bold uppercase tracking-widest text-tech-cyan hover:text-white transition-colors">Посмотреть сценарий внедрения →</a>
+            </div>
+
+            <div class="premium-glass p-10 group relative overflow-hidden transition-all duration-500 hover:border-tech-accent/50 hover:shadow-[0_0_40px_-10px_rgba(59,130,246,0.2)] flex flex-col justify-between h-full">
+                <div class="absolute -right-10 -top-10 w-32 h-32 bg-tech-accent/10 rounded-full blur-[50px] transition-all group-hover:bg-tech-accent/20"></div>
+                <div>
+                    <div class="text-tech-accent drop-shadow-[0_0_10px_rgba(59,130,246,0.5)] mb-6">
+                        <svg class="w-14 h-14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                    </div>
+                    <div class="font-mono text-xs text-tech-accent/80 mb-2 uppercase tracking-[0.2em]">DEVELOPMENT</div>
+                    <h3 data-i18n="ind_3_t" class="text-2xl font-black text-white uppercase tracking-tight mb-4">Застройщики</h3>
+                    <p data-i18n="ind_3_d" class="text-lg text-gray-300 leading-relaxed font-light mb-8">
+                        Начинаете стройку, но нет системы продаж? Мы внедряем CRM, телефонию и сквозную аналитику.
+                    </p>
+                </div>
+                <a href="#contact" class="text-sm font-bold uppercase tracking-widest text-tech-accent hover:text-white transition-colors">Посмотреть сценарий внедрения →</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="reality" class="py-32 px-6 max-w-[1400px] mx-auto relative z-10 reveal">
+        <div class="grid md:grid-cols-2 gap-10 md:gap-16">
+            <div class="premium-glass p-10 md:p-14 border-red-500/10 bg-red-950/10 hover:border-red-500/30 transition duration-500">
+                <h3 data-i18n="err_title" class="text-3xl md:text-4xl font-bold mb-12 text-red-500 tracking-tight font-mono uppercase flex items-center gap-4">
+                    [ERR] ХАОС В БИЗНЕСЕ?
+                </h3>
+                <ul class="space-y-8 text-gray-400 text-xl font-medium">
+                    <li class="flex gap-5 items-start">
+                        <span class="text-red-500 font-mono font-bold mt-1 text-2xl">x</span> 
+                        <div>
+                            <strong data-i18n="err_1_t" class="text-white text-2xl">Слив заявок:</strong><br>
+                            <span data-i18n="err_1_d" class="text-base opacity-80 leading-relaxed mt-2 block">Менеджеры отвечают по 3 часа или забывают перезвонить в выходные. Деньги уходят.</span>
+                        </div>
+                    </li>
+                    <li class="flex gap-5 items-start">
+                        <span class="text-red-500 font-mono font-bold mt-1 text-2xl">x</span> 
+                        <div>
+                            <strong data-i18n="err_2_t" class="text-white text-2xl">Бардак в закупках:</strong><br>
+                            <span data-i18n="err_2_d" class="text-base opacity-80 leading-relaxed mt-2 block">Закупки в личных переписках Telegram, нет истории цен, откаты не видны.</span>
+                        </div>
+                    </li>
+                </ul>
+                <div class="mt-14 pt-10 border-t border-red-500/10 text-sm font-mono text-red-400/60 uppercase tracking-widest">
+                    Status: <span data-i18n="err_status">Вы платите за попытки, а не результат.</span>
+                </div>
+            </div>
+
+            <div class="premium-glass p-10 md:p-14 border-tech-accent/30 bg-blue-900/10 relative overflow-hidden group hover:border-tech-accent/60 transition duration-500">
+                <div class="absolute top-0 right-0 w-80 h-80 bg-tech-accent/10 blur-[100px] group-hover:bg-tech-accent/20 transition duration-1000"></div>
+                <h3 data-i18n="ok_title" class="text-3xl md:text-4xl font-bold mb-12 text-tech-accent tracking-tight font-mono uppercase flex items-center gap-4 text-glow-blue">
+                    [OK] РЕШЕНИЕ DISYS
+                </h3>
+                <ul class="space-y-8 text-gray-200 text-xl font-medium">
+                    <li class="flex gap-5 items-start">
+                        <span class="text-tech-accent font-mono font-bold mt-1 text-2xl">></span> 
+                        <div>
+                            <strong data-i18n="ok_1_t" class="text-white text-2xl">Контроль 24/7:</strong><br>
+                            <span data-i18n="ok_1_d" class="text-base opacity-80 text-gray-300 leading-relaxed mt-2 block">Боты собирают заявки, CRM ведет клиента, а вы видите отчеты в реальном времени.</span>
+                        </div>
+                    </li>
+                    <li class="flex gap-5 items-start">
+                        <span class="text-tech-accent font-mono font-bold mt-1 text-2xl">></span> 
+                        <div>
+                            <strong data-i18n="ok_2_t" class="text-white text-2xl">Чистая прибыль:</strong><br>
+                            <span data-i18n="ok_2_d" class="text-base opacity-80 text-gray-300 leading-relaxed mt-2 block">Мы убираем рутину. Вы занимаетесь развитием и видите, как растут деньги.</span>
+                        </div>
+                    </li>
+                </ul>
+                <div class="mt-14 pt-10 border-t border-tech-accent/20 text-sm font-mono text-tech-accent uppercase tracking-widest">
+                    Status: <span data-i18n="ok_status">Вы платите за чистую прибыль.</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="packages" class="py-32 px-6 max-w-[1400px] mx-auto relative z-10 reveal">
+        <div class="flex items-center gap-6 mb-16">
+             <div class="h-px bg-gradient-to-r from-transparent to-white/20 flex-1"></div>
+             <h2 data-i18n="pkg_title" class="text-4xl md:text-6xl font-black text-center tracking-tight font-mono uppercase text-white px-4 text-glow-blue">ГОТОВЫЕ РЕШЕНИЯ</h2>
+             <div class="h-px bg-gradient-to-l from-transparent to-white/20 flex-1"></div>
+        </div>
+       
+        <div class="grid md:grid-cols-3 gap-8 mb-16 items-start">
+            <div class="premium-glass p-8 flex flex-col relative group h-full">
+                <div class="font-mono text-xs font-bold text-gray-500 mb-4 uppercase tracking-widest">Basic Pack</div>
+                <h3 class="text-3xl font-black mb-2 text-white uppercase">START</h3>
+                <div class="text-xl text-gray-400 mb-6 font-light">Digital-запуск</div>
+                <div class="text-4xl font-bold text-white mb-6 font-mono">$100</div>
+                <p data-i18n="pkg_start_d" class="text-sm text-gray-400 mb-8 border-b border-white/10 pb-6">Идеально для теста ниши и быстрого получения первых заявок.</p>
+                <ul class="pkg-list mb-8 flex-1">
+                    <li data-i18n="pkg_s_1">LeadGen Bot (Сбор заявок)</li>
+                    <li data-i18n="pkg_s_2">Landing Page (Сайт)</li>
+                    <li data-i18n="pkg_s_3">Медиаплан трафика</li>
+                    <li data-i18n="pkg_s_4">Срок: 7-10 дней</li>
+                </ul>
+                <a href="#contact" data-i18n="btn_choose" class="text-center w-full border border-white/20 hover:bg-white hover:text-black text-white py-4 rounded-sm font-bold uppercase tracking-wider transition">Выбрать</a>
+            </div>
+
+            <div class="premium-glass highlight p-8 flex flex-col relative transform md:-translate-y-4 z-20 h-full">
+                <div class="absolute top-0 left-0 w-full h-1 bg-tech-accent"></div>
+                <div class="font-mono text-xs font-bold text-tech-accent mb-4 uppercase tracking-widest flex justify-between">
+                    <span>Business Pack</span>
+                    <span class="animate-pulse">RECOMMENDED</span>
+                </div>
+                <h3 class="text-4xl font-black mb-2 text-white uppercase">PRO</h3>
+                <div class="text-xl text-tech-accent mb-6 font-light">Порядок и Продажи</div>
+                <div class="text-5xl font-bold text-white mb-6 font-mono">$500</div>
+                <p data-i18n="pkg_pro_d" class="text-sm text-gray-300 mb-8 border-b border-white/10 pb-6">Комплексное наведение порядка в продажах и закупках.</p>
+                <ul class="pkg-list mb-8 flex-1">
+                    <li class="font-bold text-tech-accent">Личный Project-менеджер</li>
+                    <li class="font-bold text-white">Обучение персонала (2 тренинга)</li>
+                    <li data-i18n="pkg_p_2">Orderbot (Закупки и Заказы)</li>
+                    <li data-i18n="pkg_p_3">AmoCRM (Базовая)</li>
+                    <li data-i18n="pkg_p_4">Реклама (Google/Yandex/TG)</li>
+                    <li data-i18n="pkg_p_5">Срок: 14-21 день</li>
+                </ul>
+                <a href="#contact" data-i18n="btn_choose_pro" class="text-center w-full bg-tech-accent hover:bg-blue-600 text-white py-5 rounded-sm font-bold uppercase tracking-wider transition shadow-lg shadow-blue-900/50">Начать работу</a>
+            </div>
+
+            <div class="premium-glass p-8 flex flex-col relative group h-full bg-gradient-to-b from-white/5 to-transparent">
+                <div class="font-mono text-xs font-bold text-gray-500 mb-4 uppercase tracking-widest">Ecosystem</div>
+                <h3 class="text-3xl font-black mb-2 text-white uppercase">SYNDICATE</h3>
+                <div class="text-xl text-gray-400 mb-6 font-light">Масштабирование</div>
+                <div data-i18n="pkg_custom" class="text-3xl font-bold text-white mb-6 font-mono">CUSTOM</div>
+                <p data-i18n="pkg_synd_d" class="text-sm text-gray-400 mb-8 border-b border-white/10 pb-6">Полная цифровая экосистема для лидеров рынка.</p>
+                <ul class="pkg-list mb-8 flex-1">
+                    <li data-i18n="pkg_sy_1">Mini App Store (Магазин)</li>
+                    <li data-i18n="pkg_sy_2">Meta Strategy (IG/FB)</li>
+                    <li data-i18n="pkg_sy_3">Имиджевое Видео</li>
+                    <li data-i18n="pkg_sy_4">Custom CRM + AI</li>
+                </ul>
+                <a href="#contact" data-i18n="btn_discuss" class="text-center w-full border border-white/20 hover:bg-white hover:text-black text-white py-4 rounded-sm font-bold uppercase tracking-wider transition">Обсудить</a>
+            </div>
+        </div>
+
+        <div class="premium-glass p-10 md:p-14 border-l-4 border-tech-accent relative overflow-hidden group">
+            <div class="absolute -right-20 -top-20 w-64 h-64 bg-tech-accent/10 rounded-full blur-[80px]"></div>
+            <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
+                <div class="max-w-2xl">
+                    <h3 data-i18n="audit_head" class="text-2xl md:text-3xl font-black text-white uppercase mb-4">Не знаете, что выбрать?</h3>
+                    <p data-i18n="audit_desc" class="text-lg text-gray-300 leading-relaxed">
+                        Мы не продаем «коробки» ради продаж. Наша цель — убрать конкретные затыки в вашем бизнесе. 
+                        <span class="text-tech-accent">Запишитесь на индивидуальный аудит</span>, и мы рассчитаем решение под ваши задачи.
+                    </p>
+                </div>
+                <a href="#contact" data-i18n="btn_audit_main" class="whitespace-nowrap px-10 py-5 border border-tech-accent text-tech-accent font-bold uppercase tracking-widest hover:bg-tech-accent hover:text-white transition-all">
+                    > Получить аудит
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section id="portfolio" class="py-24 px-6 max-w-[1400px] mx-auto reveal">
+        <div class="text-center mb-16">
+            <h2 data-i18n="port_title" class="text-4xl md:text-6xl font-black mb-6 uppercase text-white">DEMO STAND</h2>
+            <p data-i18n="port_desc" class="text-xl text-gray-400 font-light max-w-3xl mx-auto">
+                Смотрите, какую мощную машину мы собрали. Мы можем поставить такую же вам.
+            </p>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-16 items-start">
+            <div class="space-y-8">
+                <div class="flex items-center gap-4 border-l-4 border-tech-cyan pl-6">
+                    <div class="font-mono text-sm text-tech-cyan">MODULE_01</div>
+                    <h3 class="text-2xl font-bold uppercase tracking-tighter">TG MiniApp Store</h3>
+                </div>
+                <div class="relative group">
+                    <div class="absolute -inset-1 bg-gradient-to-r from-tech-cyan/20 to-transparent blur opacity-25 group-hover:opacity-50 transition"></div>
+                    <div class="relative flex justify-center gap-4">
+                        <div class="w-1/2 premium-glass p-2 rounded-[2rem] border-white/10 transform -rotate-3 hover:rotate-0 transition duration-500">
+                            <img src="img/shop_main.png" alt="Shop Front" class="rounded-[1.8rem] w-full shadow-2xl">
+                        </div>
+                        <div class="w-1/2 premium-glass p-2 rounded-[2rem] border-white/10 mt-8 transform rotate-3 hover:rotate-0 transition duration-500">
+                            <img src="img/shop_checkout.png" alt="Shop Checkout" class="rounded-[1.8rem] w-full shadow-2xl">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-8 lg:mt-24">
+                <div class="flex items-center gap-4 border-l-4 border-tech-accent pl-6">
+                    <div class="font-mono text-sm text-tech-accent">MODULE_02</div>
+                    <h3 class="text-2xl font-bold uppercase tracking-tighter">Orderbot System</h3>
+                </div>
+                <div class="relative group">
+                    <div class="absolute -inset-1 bg-gradient-to-r from-tech-accent/20 to-transparent blur opacity-25 group-hover:opacity-50 transition"></div>
+                    <div class="relative flex justify-center gap-4">
+                        <div class="w-1/2 premium-glass p-2 rounded-[2rem] border-white/10 transform -rotate-3 hover:rotate-0 transition duration-500">
+                            <img src="img/admin_mode.png" alt="Orderbot Menu" class="rounded-[1.8rem] w-full shadow-2xl">
+                        </div>
+                        <div class="w-1/2 premium-glass p-2 rounded-[2rem] border-white/10 mt-8 transform rotate-3 hover:rotate-0 transition duration-500">
+                            <img src="img/order_status.png" alt="Order Notification" class="rounded-[1.8rem] w-full shadow-2xl">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="architecture" class="py-20 px-6 max-w-[1400px] mx-auto relative z-10 reveal">
+        <div class="text-center mb-16">
+            <h2 data-i18n="arch_title" class="text-3xl md:text-5xl font-black tracking-tight font-mono uppercase text-white/50 hover:text-white transition duration-500">ТЕХНОЛОГИЧЕСКИЙ СТЕК</h2>
+        </div>
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div class="premium-glass p-10 group hover:bg-blue-600/10 transition">
+                <div class="font-mono text-xs font-bold text-tech-accent mb-6 group-hover:text-white transition">SYS_NODE_01</div>
+                <h3 data-i18n="node1_t" class="text-xl font-black mb-4 text-white uppercase">Docker Core</h3>
+                <p data-i18n="node1_d" class="text-sm text-gray-400 leading-relaxed">Изоляция процессов. Ваш стабильный бот. Надежность 99.9%.</p>
+            </div>
+            <div class="premium-glass p-10 group hover:bg-blue-600/10 transition">
+                <div class="font-mono text-xs font-bold text-gray-500 mb-6 group-hover:text-white transition">SYS_NODE_02</div>
+                <h3 data-i18n="node2_t" class="text-xl font-black mb-4 text-white uppercase">Python Backend</h3>
+                <p data-i18n="node2_d" class="text-sm text-gray-400 leading-relaxed">Выдерживает 10 000 заявок в секунду. Ваш магазин не упадет в Черную Пятницу.</p>
+            </div>
+            <div class="premium-glass p-10 group hover:bg-blue-600/10 transition">
+                <div class="font-mono text-xs font-bold text-gray-500 mb-6 group-hover:text-white transition">SYS_NODE_03</div>
+                <h3 data-i18n="node3_t" class="text-xl font-black mb-4 text-white uppercase">Data Sync</h3>
+                <p data-i18n="node3_d" class="text-sm text-gray-400 leading-relaxed">Вы видите прибыль в телефоне в ту же секунду, когда клиент оплатил.</p>
+            </div>
+            <div class="premium-glass p-10 group hover:bg-blue-600/10 transition">
+                <div class="font-mono text-xs font-bold text-gray-500 mb-6 group-hover:text-white transition">SYS_NODE_04</div>
+                <h3 data-i18n="node4_t" class="text-xl font-black mb-4 text-white uppercase">AI Integration</h3>
+                <p data-i18n="node4_d" class="text-sm text-gray-400 leading-relaxed">Внедрение нейросетей для квалификации лидов и умных автоответов 24/7.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="promotion" class="py-32 px-6 max-w-[1400px] mx-auto relative z-10 reveal">
+        <div class="mb-20 text-center">
+            <div class="inline-block px-4 py-1 mb-6 border border-tech-cyan/30 bg-tech-cyan/5 rounded-full">
+                <span class="font-mono text-xs font-bold text-tech-cyan uppercase tracking-[0.2em] animate-pulse">Traffic Control Module</span>
+            </div>
+            <h2 data-i18n="promo_head" class="text-4xl md:text-6xl font-black tracking-tight font-mono uppercase text-white text-glow-blue">DIGITAL-ПРОДВИЖЕНИЕ</h2>
+            <p data-i18n="promo_sub" class="mt-6 text-xl text-gray-400 max-w-2xl mx-auto font-light">Привлекаем клиентов, а не просто клики. Полный цикл работы с трафиком.</p>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-8">
+            <div class="lg:col-span-4 flex flex-col gap-4">
+                <button onclick="switchTab('audit')" id="tab-audit" class="promo-tab active group text-left p-6 premium-glass border-l-4 border-transparent transition-all">
+                    <div class="text-xs font-mono text-gray-500 mb-2 group-hover:text-tech-accent tab-step">STEP 01</div>
+                    <div data-i18n="tab_1_t" class="text-xl font-bold text-gray-400 group-hover:text-white uppercase tab-title">Аудит и Стратегия</div>
+                </button>
+                <button onclick="switchTab('traffic')" id="tab-traffic" class="promo-tab group text-left p-6 premium-glass border-l-4 border-transparent transition-all">
+                    <div class="text-xs font-mono text-gray-500 mb-2 group-hover:text-tech-accent tab-step">STEP 02</div>
+                    <div data-i18n="tab_3_t" class="text-xl font-bold text-gray-400 group-hover:text-white uppercase tab-title">Таргет и Контекст</div>
+                </button>
+                <button onclick="switchTab('creative')" id="tab-creative" class="promo-tab group text-left p-6 premium-glass border-l-4 border-transparent transition-all">
+                    <div class="text-xs font-mono text-gray-500 mb-2 group-hover:text-tech-accent tab-step">STEP 03</div>
+                    <div data-i18n="tab_4_t" class="text-xl font-bold text-gray-400 group-hover:text-white uppercase tab-title">Дизайн и Смыслы</div>
+                </button>
+            </div>
+
+            <div class="lg:col-span-8 premium-glass p-10 md:p-16 relative overflow-hidden min-h-[300px] flex flex-col justify-center">
+                <div class="absolute top-0 right-0 w-64 h-64 bg-tech-cyan/10 blur-[80px] rounded-full pointer-events-none"></div>
+
+                <div id="content-audit" class="promo-content animate-fade-in-up">
+                    <h3 data-i18n="c_audit_h" class="text-3xl font-black text-white mb-6 uppercase">Бюджет под контролем</h3>
+                    <p data-i18n="c_audit_d" class="text-xl text-gray-300 leading-relaxed mb-8">Разберем вашу текущую рекламу. Найдем, где теряется бюджет, и составим четкий план действий.</p>
+                </div>
+
+                <div id="content-traffic" class="promo-content hidden animate-fade-in-up">
+                    <h3 data-i18n="c_traf_h" class="text-3xl font-black text-white mb-6 uppercase">Клиенты, готовые купить</h3>
+                    <p data-i18n="c_traf_d" class="text-xl text-gray-300 leading-relaxed mb-8">Запуск рекламы в Instagram, Facebook, Google и Yandex. Показываем объявление только тем, кто ищет ваш продукт прямо сейчас.</p>
+                </div>
+
+                <div id="content-creative" class="promo-content hidden animate-fade-in-up">
+                    <h3 data-i18n="c_creat_h" class="text-3xl font-black text-white mb-6 uppercase">Дизайн, который продает</h3>
+                    <p data-i18n="c_creat_d" class="text-xl text-gray-300 leading-relaxed mb-8">Упаковка, которая вызывает доверие. Мы создаем баннеры, видео и смыслы, которые объясняют ценность вашего продукта за 2 секунды.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="products" class="py-32 px-6 relative z-10 border-t border-white/5 bg-[#010102] reveal">
+        <div class="max-w-[1400px] mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-24 gap-10">
+                <div>
+                    <h2 data-i18n="intellect_title" class="text-4xl md:text-6xl font-black mb-8 tracking-tight font-mono uppercase text-white">Интеллект синдиката</h2>
+                    <p data-i18n="intellect_desc" class="text-xl md:text-2xl text-gray-400 max-w-3xl font-light leading-relaxed">
+                        Усиливаем процессы собственными разработками и <span class="text-white font-bold decoration-tech-accent underline decoration-2 underline-offset-4">внедренными AI-моделями</span>.
+                    </p>
+                </div>
+                <div class="font-mono text-xs text-tech-accent uppercase tracking-widest border-l-2 border-tech-accent pl-6 opacity-80">Neural Network Integration<br>Machine Learning Core</div>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-10 items-start">
+                
+                <div class="premium-glass p-10 hover:border-tech-cyan/50 transition-all">
+                    <h3 class="text-2xl font-black mb-4 text-white uppercase tracking-tight">AI Leadgen</h3>
+                    <p class="text-sm text-tech-cyan font-mono mb-6">@Lidhub_smartbot</p>
+                    <p data-i18n="bot1_d" class="text-base text-gray-400 mb-10 leading-relaxed">Умная квалификация лидов. ИИ-ассистент, который закрывает клиентов на звонок 24/7.</p>
+                    <a href="https://t.me/Lidhub_smartbot" class="inline-flex items-center gap-2 text-sm font-bold text-white border-b border-white/20 pb-1 hover:text-tech-cyan hover:border-tech-cyan transition uppercase tracking-wider">[ <span data-i18n="btn_bot">Тест-драйв ИИ</span> ]</a>
+                </div>
+
+                <div class="premium-glass p-1 border-tech-cyan/60 relative transform md:-translate-y-8 z-20 shadow-[0_0_50px_-10px_rgba(6,182,212,0.2)]">
+                    <div class="bg-tech-cyan text-black text-[10px] uppercase font-black text-center py-3 font-mono tracking-[0.2em]">High Conversion Tool</div>
+                    <div class="p-10 bg-[#0a0a0f]">
+                        <h3 class="text-3xl font-black mb-3 text-white uppercase tracking-tight">MiniApp Store</h3>
+                        <p class="text-sm text-tech-cyan font-mono mb-6">@avalisuzbot</p>
+                        <p data-i18n="bot2_d" class="text-lg text-gray-300 mb-10 leading-relaxed">Полноценный E-commerce магазин внутри Telegram. Удобнее сайта, быстрее приложения.</p>
+                        <a href="https://t.me/avalisuzbot" class="block w-full text-center bg-white hover:bg-gray-200 text-black py-5 rounded-sm font-bold text-sm uppercase tracking-[0.15em] transition hover:scale-[1.02]"><span data-i18n="btn_store">Открыть витрину</span></a>
+                    </div>
+                </div>
+
+                <div class="premium-glass p-10 hover:border-tech-accent/50 transition-all">
+                    <h3 class="text-2xl font-black mb-4 text-white uppercase tracking-tight">Orderbot AI</h3>
+                    <p class="text-sm text-tech-accent font-mono mb-6">@ipurch_bot</p>
+                    <p data-i18n="bot3_d" class="text-base text-gray-400 mb-10 leading-relaxed">Автоматизация снабжения. Система сама формирует заявки и контролирует бюджеты.</p>
+                    <a href="https://t.me/ipurch_bot" class="inline-flex items-center gap-2 text-sm font-bold text-white border-b border-white/20 pb-1 hover:text-tech-accent hover:border-tech-accent transition uppercase tracking-wider">[ <span data-i18n="btn_bot">Запустить Orderbot</span> ]</a>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <section id="faq" class="py-32 px-6 max-w-[1000px] mx-auto reveal">
+        <h2 data-i18n="faq_title" class="text-3xl font-black mb-12 uppercase text-center text-white">Частые вопросы</h2>
+        <div class="space-y-4">
+            <details class="premium-glass group">
+                <summary class="flex justify-between items-center p-6 cursor-pointer list-none">
+                    <span data-i18n="faq_q1" class="text-lg font-bold text-gray-200 group-hover:text-white uppercase tracking-wider">Нужен ли мне программист в штат?</span>
+                    <span class="text-tech-accent transition-transform group-open:rotate-180">+</span>
+                </summary>
+                <div data-i18n="faq_a1" class="p-6 pt-0 text-gray-400 border-t border-white/5 mt-4">
+                    Нет. Мы берем на себя всё техническое обслуживание, хостинг и обновления. Вы занимаетесь только бизнесом.
+                </div>
+            </details>
+            <details class="premium-glass group">
+                <summary class="flex justify-between items-center p-6 cursor-pointer list-none">
+                    <span data-i18n="faq_q2" class="text-lg font-bold text-gray-200 group-hover:text-white uppercase tracking-wider">Как быстро окупается система?</span>
+                    <span class="text-tech-accent transition-transform group-open:rotate-180">+</span>
+                </summary>
+                <div data-i18n="faq_a2" class="p-6 pt-0 text-gray-400 border-t border-white/5 mt-4">
+                    В среднем наши клиенты окупают внедрение за 2-3 месяца за счет исключения потерь заявок и оптимизации закупки.
+                </div>
+            </details>
+        </div>
+    </section>
+
+    <footer id="contact" class="py-32 px-6 text-center relative z-10 border-t border-white/5 bg-[#020203] reveal">
+        <div class="max-w-4xl mx-auto premium-glass p-16 md:p-24 border-2 border-tech-accent/20 relative overflow-hidden">
+            <div class="absolute -top-40 -left-40 w-96 h-96 bg-tech-accent/10 rounded-full blur-[100px]"></div>
+            <div class="relative z-10">
+                <div class="font-mono text-sm font-bold text-tech-accent/80 mb-10 uppercase tracking-widest">root@disys:~# initiate_audit_protocol</div>
+                <h2 data-i18n="footer_title" class="text-4xl md:text-7xl font-black mb-10 text-white uppercase font-mono leading-none">НЕ ПОКУПАЙТЕ КОТА В МЕШКЕ</h2>
+                <p data-i18n="footer_desc" class="text-2xl text-gray-400 mb-16 max-w-2xl mx-auto font-light leading-relaxed">Закажите бесплатный технический разбор вашей текущей воронки. Мы скажем, где вы теряете деньги, еще до старта работ.</p>
+                <a href="https://t.me/kufsufz" class="inline-flex items-center gap-4 bg-tech-accent hover:bg-blue-600 text-white px-16 py-8 rounded-sm font-bold text-xl transition-all shadow-lg shadow-blue-900/40 uppercase tracking-widest hover:-translate-y-1">> <span data-i18n="footer_btn">[ Start_Audit_Protocol ]</span></a>
+            </div>
+        </div>
+        <div class="mt-28 flex flex-col items-center gap-6 opacity-40">
+            <div class="text-2xl font-black tracking-tighter font-mono uppercase text-gray-500">DISYS</div>
+            <div class="text-xs tracking-[0.5em] uppercase font-bold text-gray-600 font-mono">DIGITAL SYSTEMS SYNDICATE 2026</div>
+        </div>
+    </footer>
+
+    <div id="lead-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/90 backdrop-blur-md opacity-0 transition-opacity duration-300" onclick="if(event.target===this) toggleModal(false)">
+        <div class="premium-glass p-8 md:p-10 max-w-md w-full relative transform scale-95 transition-transform duration-300 border border-tech-accent/40 shadow-[0_0_60px_-15px_rgba(59,130,246,0.5)] mx-4">
+            
+            <button onclick="toggleModal(false)" class="absolute top-4 right-4 text-gray-500 hover:text-white text-2xl leading-none">&times;</button>
+            
+            <div class="mb-6">
+                <div class="font-mono text-xs font-bold text-tech-accent mb-2 uppercase tracking-widest animate-pulse">System Access Request</div>
+                <h3 class="text-3xl font-black text-white uppercase tracking-tight" data-i18n="modal_title">Запуск Проекта</h3>
+                <p class="text-gray-400 text-sm mt-2 font-light leading-relaxed" data-i18n="modal_desc">Оставьте контакты. Мы проведем технический аудит и предложим стратегию внедрения.</p>
+            </div>
+
+            <form id="disys-form" onsubmit="submitForm(event)" class="space-y-4">
+                <input type="hidden" id="form-source" name="source" value="general">
+                
+                <div class="group relative">
+                    <input type="text" id="lead-name" required class="w-full bg-white/5 border border-white/10 rounded-sm p-4 text-white placeholder-gray-500 focus:outline-none focus:border-tech-accent transition-colors font-mono text-sm" placeholder="Имя / Компания">
+                </div>
+                
+                <div class="group relative">
+                    <input type="tel" id="lead-phone" value="+998 " required class="w-full bg-white/5 border border-white/10 rounded-sm p-4 text-white placeholder-gray-500 focus:outline-none focus:border-tech-accent transition-colors font-mono text-sm" placeholder="+998 (__) ___-__-__">
+                </div>
+
+                <div class="group relative">
+                    <select id="lead-type" class="w-full bg-white/5 border border-white/10 rounded-sm p-4 text-white/80 focus:outline-none focus:border-tech-accent transition-colors font-mono text-sm appearance-none cursor-pointer">
+                        <option value="Audit" class="bg-[#020203]">Хочу Аудит (Бесплатно)</option>
+                        <option value="Pack: Start" class="bg-[#020203]">Пакет: START ($100)</option>
+                        <option value="Pack: Pro" class="bg-[#020203]">Пакет: PRO ($500)</option>
+                        <option value="Syndicate" class="bg-[#020203]">Ecosystem / Custom</option>
+                    </select>
+                </div>
+
+                <button type="submit" id="submit-btn" class="w-full bg-tech-accent hover:bg-blue-600 text-white p-4 rounded-sm font-bold uppercase tracking-widest transition-all shadow-[0_0_20px_-5px_rgba(59,130,246,0.4)] hover:shadow-[0_0_30px_-5px_rgba(59,130,246,0.6)] mt-2 flex justify-center items-center gap-2">
+                    <span data-i18n="btn_send">Отправить запрос</span>
+                    <span id="loader" class="hidden animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full"></span>
+                </button>
+                
+                <p class="text-[10px] text-gray-600 text-center uppercase tracking-wider font-mono mt-4">Data is secured by Disys Protocol v1.0</p>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // PHONE MASK LOGIC
+        const phoneInput = document.getElementById('lead-phone');
+        
+        phoneInput.addEventListener('focus', function() {
+            if (this.value === '') this.value = '+998 ';
+        });
+
+        phoneInput.addEventListener('input', function(e) {
+            let value = this.value;
+            if (!value.startsWith('+998 ')) {
+                this.value = '+998 ' + value.replace(/\D/g, '');
+            }
+        });
+
+        // MOBILE MENU TOGGLE
+        function toggleMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('menu-visible');
+        }
+        document.getElementById('mobile-menu-btn').addEventListener('click', toggleMenu);
+
+        // TAB SWITCHER
+        function switchTab(tabName) {
+            document.querySelectorAll('.promo-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.promo-tab').forEach(el => el.classList.remove('active'));
+            document.getElementById('content-' + tabName).classList.remove('hidden');
+            document.getElementById('tab-' + tabName).classList.add('active');
+        }
+
+        // SCROLL REVEAL
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealOnScroll = () => {
+            const windowHeight = window.innerHeight;
+            revealElements.forEach((reveal) => {
+                if (reveal.getBoundingClientRect().top < windowHeight - 100) reveal.classList.add('active');
+            });
+        }
+        window.addEventListener('scroll', revealOnScroll);
+        revealOnScroll();
+
+        // --- I18N ENGINE (MULTILANGUAGE) ---
+        const translations = {
+            ru: {
+                nav_problem: "Проблема", nav_packages: "Цены", nav_tech: "Технологии", nav_promo: "Маркетинг", nav_devs: "Разработки", nav_cta: "Аудит проекта",
+                
+                // HERO
+                badge_target: "DISYS v.1.0: Официальный запуск в Ташкенте",
+                hero_title_1: "МАРКЕТИНГ И ЦИФРОВИЗАЦИЯ.", 
+                hero_title_2: "СТРОИМ СИСТЕМУ РОСТА.",
+                hero_desc: "Находим клиентов в Meta, Google и Telegram. Внедряем CRM и умных ботов, чтобы ни одна заявка не потерялась. Превращаем хаос в системную прибыль.",
+                
+                stat_1: "Оптимизация бюджета", stat_2: "Рост продаж", stat_3: "Пилотный запуск", stat_4: "Прозрачные отчеты",
+                
+                btn_audit: "> Выбрать решение", btn_test: "Получить аудит",
+                err_title: "[ERR] ХАОС В БИЗНЕСЕ?", err_1_t: "Слив заявок:", err_1_d: "Менеджеры отвечают по 3 часа или забывают перезвонить в выходные. Деньги уходят.", err_2_t: "Бардак в закупках:", err_2_d: "Закупки в личных переписках Telegram, нет истории цен, откаты не видны.",
+                ok_title: "[OK] РЕШЕНИЕ DISYS", ok_1_t: "Контроль 24/7:", ok_1_d: "Боты собирают заявки, CRM ведет клиента, а вы видите отчеты в реальном времени.", ok_2_t: "Чистая прибыль:", ok_2_d: "Мы убираем рутину. Вы занимаетесь развитием и видите, как растут деньги.",
+                
+                // INDUSTRIES
+                ind_title: "ВАША НИША — НАШЕ РЕШЕНИЕ",
+                ind_sub: "Инструменты, которые уже приносят деньги вашим конкурентам.",
+                ind_1_t: "МАГАЗИНЫ И ШОУРУМЫ",
+                ind_1_d: "Устали отвечать на «Сколько стоит?» в Direct? Мы переводим клиентов в Telegram-магазин. Витрина, корзина и оплата — всё на полном автомате.",
+                ind_2_t: "КЛИНИКИ И БЬЮТИ",
+                ind_2_d: "Администратор забыл записать или напомнить? Наш бот ведет запись 24/7, отправляет напоминания и исключает потерю клиентов.",
+                ind_3_t: "ЗАСТРОЙЩИКИ",
+                ind_3_d: "Начинаете стройку, но нет системы продаж? Мы внедряем CRM, настраиваем рекламу и даем вам полный контроль над сделками.",
+
+                // PACKAGES
+                pkg_title: "ГОТОВЫЕ РЕШЕНИЯ",
+                pkg_start_d: "Идеально для теста ниши и быстрого получения первых заявок.",
+                pkg_s_1: "LeadGen Bot (Сбор заявок)", pkg_s_2: "Landing Page (Сайт)", pkg_s_3: "Медиаплан трафика", pkg_s_4: "Срок: 7-10 дней",
+                btn_choose: "Выбрать", btn_choose_pro: "Начать работу", btn_discuss: "Обсудить",
+                pkg_pro_d: "Комплексное наведение порядка в продажах и закупках.",
+                pkg_p_2: "Orderbot (Закупки и Заказы)", pkg_p_3: "AmoCRM (Базовая)", pkg_p_4: "Реклама (Google/Yandex/TG)", pkg_p_5: "Срок: 14-21 день",
+                pkg_custom: "CUSTOM", pkg_synd_d: "Полная цифровая экосистема для лидеров рынка.",
+                pkg_sy_1: "Mini App Store (Магазин)", pkg_sy_2: "Meta Strategy (IG/FB)", pkg_sy_3: "Имиджевое Видео", pkg_sy_4: "Custom CRM + AI",
+                
+                audit_head: "Не знаете, что выбрать?", audit_desc: "Мы не продаем «коробки» ради продаж. Запишитесь на индивидуальный аудит, и мы рассчитаем решение под ваши задачи.", btn_audit_main: "> Получить аудит",
+
+                // PORTFOLIO
+                port_title: "DEMO STAND", 
+                port_desc: "Смотрите, какую мощную машину мы собрали. Мы можем поставить такую же вам.",
+
+                // ARCHITECTURE
+                arch_title: "ТЕХНОЛОГИЧЕСКИЙ СТЕК",
+                node1_t: "Docker Core", node1_d: "Изоляция процессов. Ваш стабильный бот. Надежность 99.9%.",
+                node2_t: "Python Backend", node2_d: "Выдерживает 10 000 заявок в секунду. Ваш магазин не упадет в Черную Пятницу.",
+                node3_t: "Data Sync", node3_d: "Вы видите прибыль в телефоне в ту же секунду, когда клиент оплатил.",
+                node4_t: "AI Integration", node4_d: "Внедрение нейросетей для квалификации лидов и умных автоответов 24/7.",
+
+                promo_head: "DIGITAL-ПРОДВИЖЕНИЕ", promo_sub: "Привлекаем клиентов, а не просто клики. Полный цикл работы с трафиком.",
+                tab_1_t: "Аудит и Стратегия", tab_3_t: "Таргет и Контекст", tab_4_t: "Дизайн и Смыслы",
+                c_audit_h: "Бюджет под контролем", c_audit_d: "Разберем вашу текущую рекламу. Найдем, где теряется бюджет, и составим четкий план действий.",
+                c_traf_h: "Клиенты, готовые купить", c_traf_d: "Запуск рекламы в Instagram, Facebook, Google и Yandex. Показываем объявление только тем, кто ищет ваш продукт прямо сейчас.",
+                c_creat_h: "Дизайн, который продает", c_creat_d: "Упаковка, которая вызывает доверие. Мы создаем баннеры, видео и смыслы, которые объясняют ценность вашего продукта за 2 секунды.",
+
+                intellect_title: "Интеллект синдиката", intellect_desc: "Усиливаем процессы собственными разработками и внедренными AI-моделями.",
+                bot1_d: "ИИ-ассистент квалифицирует лида и ведет его до CRM. Исключает потерю клиентов в переписках.",
+                bot2_d: "Полноценный E-commerce магазин внутри Telegram. Удобнее сайта, быстрее приложения.",
+                bot3_d: "Orderbot AI: Автоматизация закупок. ИИ анализирует расходы и оптимизирует внутренние бюджеты.",
+                btn_bot: "Тест-драйв ИИ", btn_store: "Открыть витрину",
+                
+                // FAQ
+                faq_title: "Частые вопросы",
+                faq_q1: "Нужен ли мне программист в штат?", faq_a1: "Нет. Мы берем на себя всё техническое обслуживание, хостинг и обновления. Вы занимаетесь только бизнесом.",
+                faq_q2: "Как быстро окупается система?", faq_a2: "В среднем наши клиенты окупают внедрение за 2-3 месяца за счет исключения потерь заявок и оптимизации закупки.",
+
+                footer_title: "НЕ ПОКУПАЙТЕ КОТА В МЕШКЕ", footer_desc: "Закажите бесплатный технический разбор вашей текущей воронки. Мы скажем, где вы теряете деньги, еще до старта работ.", footer_btn: "[ Start_Audit_Protocol ]",
+
+                // --- MODAL TRANSLATIONS ---
+                modal_title: "Запуск Проекта",
+                modal_desc: "Оставьте контакты. Мы проведем технический аудит и предложим стратегию внедрения.",
+                btn_send: "Отправить запрос"
+            },
+            uz: {
+                nav_problem: "Muammo", nav_packages: "Narxlar", nav_tech: "Texnologiyalar", nav_promo: "Marketing", nav_devs: "Ishlanmalar", nav_cta: "Loyiha auditi",
+                
+                // HERO
+                badge_target: "DISYS v.1.0: Rasmiy ishga tushirish Toshkentda",
+                hero_title_1: "MARKETING VA RAQAMLASHTIRISH.",
+                hero_title_2: "O'SISH TIZIMINI QURAMIZ.",
+                hero_desc: "Meta, Google va Telegram-da mijozlarni topamiz. CRM va aqlli botlarni joriy qilamiz, toki hech bir murojaat yo'qolmasin. Tartibsizlikni tizimli foydaga aylantiramiz.",
+
+                stat_1: "Byudjet optimallashtirish", stat_2: "Sotuv o'sishi", stat_3: "Pilot ishga tushirish", stat_4: "Shaffof hisobotlar",
+
+                btn_audit: "> Yechimni tanlash", btn_test: "Audit olish",
+                err_title: "[ERR] BIZNESDAGI TARTIBSIZLIK?", err_1_t: "Lidlar yo'qolishi:", err_1_d: "Menejerlar 3 soatda javob beradi yoki dam olish kunlari qayta qo'ng'iroq qilishni unutishadi. Pul ketmoqda.", err_2_t: "Xaridlardagi tartibsizlik:", err_2_d: "Xaridlar Telegram shaxsiy yozishmalarida, narxlar tarixi yo'q, otkatlar ko'rinmaydi.",
+                ok_title: "[OK] DISYS YECHIMI", ok_1_t: "Nazorat 24/7:", ok_1_d: "Botlar arizalarni yig'adi, CRM mijozni yetaklaydi, siz esa hisobotlarni real vaqtda ko'rasiz.", ok_2_t: "Sof foyda:", ok_2_d: "Biz rutinani olib tashlaymiz. Siz rivojlanish bilan shug'ullanasiz va pulingiz ko'payishini ko'rasiz.",
+                
+                // INDUSTRIES
+                ind_title: "SIZNING SOHANGIZ — BIZNING YECHIM",
+                ind_sub: "Raqobatchilaringizga daromad keltirayotgan vositalar.",
+                ind_1_t: "DO'KONLAR VA SHOWROOMLAR",
+                ind_1_d: "Direct-da «Narxi qancha?» deb javob berishdan charchadingizmi? Mijozlarni Telegram-do'konga o'tkazamiz. Vitrina va to'lov — to'liq avtomat.",
+                ind_2_t: "KLINIKA VA GO'ZALLIK",
+                ind_2_d: "Administrator yozishni yoki eslatishni unutdimi? Bizning bot 24/7 yozadi, eslatmalar yuboradi va mijoz yo'qotishni bartaraf qiladi.",
+                ind_3_t: "QURILISH VA DEVELOPMENT",
+                ind_3_d: "Qurilish boshlandi, ammo sotuv tizimi yo'qmi? Biz CRM joriy qilamiz, reklamani sozlaymiz va bitimlar ustidan to'liq nazorat beramiz.",
+
+                // PACKAGES
+                pkg_title: "TAYYOR YECHIMLAR",
+                pkg_start_d: "Biznes tizimni test qilish va birinchi lidlarni tez olish uchun ideal.",
+                pkg_s_1: "LeadGen Bot (Lid yig'ish)", pkg_s_2: "Landing Page (Sayt)", pkg_s_3: "Trafik rejasi", pkg_s_4: "Muddat: 7-10 kun",
+                btn_choose: "Tanlash", btn_choose_pro: "Boshlash", btn_discuss: "Muhokama",
+                pkg_pro_d: "Sotuv va xaridlarda to'liq tartib o'rnatish.",
+                pkg_p_1: "START paketidagi barchasi", pkg_p_2: "Orderbot (Xaridlar va Buyurtmalar)", pkg_p_3: "AmoCRM (Bazaviy)", pkg_p_4: "Reklama (Google/Yandex/TG)", pkg_p_5: "Muddat: 14-21 kun",
+                pkg_custom: "INDIVIDUAL", pkg_synd_d: "Bozor yetakchilari uchun to'liq raqamli ekotizim.",
+                pkg_sy_1: "Mini App Store (Do'kon)", pkg_sy_2: "Meta Strategy (IG/FB)", pkg_sy_3: "Imidj Videosi", pkg_sy_4: "Custom CRM + AI",
+                
+                audit_head: "Nima tanlashni bilmayapsizmi?", audit_desc: "Biz shunchaki sotish uchun sotmaymiz. Individual auditga yoziling va biz sizning vazifalaringiz uchun yechimni hisoblab chiqamiz.", btn_audit_main: "> Audit olish",
+
+                // PORTFOLIO UZ (UPDATED)
+                port_title: "DEMO STAND", 
+                port_desc: "Ko'ring, biz qanday kuchli mashina yig'dik. Xuddi shundayini sizga ham o'rnatib berishimiz mumkin.",
+
+                // ARCH UZ
+                arch_title: "TEXNOLOGIK STEK",
+                node1_t: "Docker Core", node1_d: "Jarayonlarni izolyatsiya qilish. Sizning barqaror botingiz. Ishonchlilik 99.9%.",
+                node2_t: "Python Backend", node2_d: "Sekundiga 10 000 ta so'rovga bardosh beradi. Do'koningiz Qora Juma kuni ham ishlaydi.",
+                node3_t: "Data Sync", node3_d: "Mijoz to'lov qilgan zahoti foydani telefoningizda ko'rasiz.",
+                node4_t: "AI Integration", node4_d: "Lidlarni saralash va 24/7 aqlli javoblar uchun neyron tarmoqlarni joriy etish.",
+
+                promo_head: "DIGITAL-RIVOJLANTIRISH", promo_sub: "Shunchaki bosishlar emas, mijozlarni jalb qilamiz. Trafik bilan ishlashning to'liq tsikli.",
+                tab_1_t: "Audit va Strategiya", tab_3_t: "Target va Kontekst", tab_4_t: "Dizayn va Ma'nolar",
+                c_audit_h: "Budjet nazorat ostida", c_audit_d: "Joriy reklamangizni tahlil qilamiz. Budjet qayerda yo'qolayotganini topamiz va aniq reja tuzamiz.",
+                c_traf_h: "Sotib olishga tayyor mijozlar", c_traf_d: "Instagram, Facebook, Google va Yandex-da reklama. E'lonni faqat mahsulotingizni hozir qidirayotganlarga ko'rsatamiz.",
+                c_creat_h: "Sotuvchi dizayn", c_creat_d: "Ishonch uyg'otuvchi qadoqlash. Biz 2 soniya ichida mahsulotingiz qiymatini tushuntirib beradigan bannerlar, videolar va ma'nolar yaratamiz.",
+
+                intellect_title: "Sindikat intellekti", intellect_desc: "Jarayonlarni o'z ishlanmalarimiz va joriy etilgan AI-modellar bilan kuchaytiramiz.",
+                bot1_d: "II-assistent lidni saralaydi va uni CRM-ga olib boradi. Yozishmalarda mijozlarni yo'qotishni bartaraf qiladi.",
+                bot2_d: "Telegram ichidagi to'liq E-commerce do'koni. Saytdan qulayroq, ilovadan tezroq.",
+                bot3_d: "Orderbot AI: Xaridlarni avtomatlashtirish. II xarajatlarni tahlil qiladi va ichki budjetlarni optimallashtiradi.",
+                btn_bot: "Bot test-drayvi", btn_store: "Do'konni ochish",
+                
+                // FAQ UZ
+                faq_title: "Tez-tez beriladigan savollar",
+                faq_q1: "Menga shtatda dasturchi kerakmi?", faq_a1: "Yo'q. Biz barcha texnik xizmat ko'rsatish, hosting va yangilanishlarni o'z zimmamizga olamiz. Siz faqat biznes bilan shug'ullanasiz.",
+                faq_q2: "Tizim qancha tez o'zini oqlaydi?", faq_a2: "O'rtacha mijozlarimiz arizalar yo'qolishini bartaraf etish va xaridlarni optimallashtirish hisobiga 2-3 oy ichida xarajatlarni qoplaydilar.",
+
+                footer_title: "OPDA XARID QILMANG", footer_desc: "Joriy voronkangizni bepul texnik tahlil qiling. Biz ish boshlashdan oldin qayerda pul yo'qotayotganingizni aytib beramiz.", footer_btn: "[ Start_Audit_Protocol ]",
+
+                // --- MODAL TRANSLATIONS UZ ---
+                modal_title: "Loyiha Boshlash",
+                modal_desc: "Kontakt qoldiring. Biz texnik audit o'tkazamiz va joriy etish strategiyasini taklif qilamiz.",
+                btn_send: "So'rov yuborish"
+            }
+        };
+
+        function setLang(lang) {
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[lang][key]) {
+                    el.innerText = translations[lang][key];
+                }
+            });
+            
+            // Toggle Active Class
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active', 'text-blue-500', 'font-black'));
+            
+            // Desktop active
+            const activeBtn = document.getElementById(`lang-${lang}`);
+            if (activeBtn) activeBtn.classList.add('active');
+
+            localStorage.setItem('preferredLang', lang);
+        }
+
+        // Init language
+        const savedLang = localStorage.getItem('preferredLang') || 'ru';
+        setLang(savedLang);
+
+        // --- ARCHITECTURAL PARALLAX ENGINE ---
+        const parallaxContainer = document.getElementById('parallax-bg');
+        const layers = [
+            document.getElementById('layer-1'),
+            document.getElementById('layer-2'),
+            document.getElementById('layer-3')
+        ];
+
+        const config = {
+            lines: 15,
+            crosses: 20,
+            dataText: 8
+        };
+
+        function createElements() {
+            layers.forEach((layer, index) => {
+                layer.innerHTML = ''; 
+                const depth = index + 1; 
+                
+                for(let i=0; i < config.lines / depth; i++) {
+                    const line = document.createElement('div');
+                    line.className = 'arch-line';
+                    line.style.left = Math.random() * 100 + '%';
+                    line.style.top = Math.random() * 100 + '%';
+                    line.style.height = (Math.random() * 200 + 50) + 'px';
+                    line.style.opacity = (Math.random() * 0.1) / depth;
+                    layer.appendChild(line);
+                }
+
+                for(let i=0; i < config.crosses / depth; i++) {
+                    const cross = document.createElement('div');
+                    cross.className = 'arch-cross';
+                    cross.style.left = Math.random() * 100 + '%';
+                    cross.style.top = Math.random() * 100 + '%';
+                    cross.style.opacity = (Math.random() * 0.2) / depth;
+                    layer.appendChild(cross);
+                }
+
+                if (depth > 1) {
+                    for(let i=0; i < config.dataText; i++) {
+                        const txt = document.createElement('div');
+                        txt.className = 'arch-data';
+                        txt.innerText = 'DISYS_' + Math.floor(Math.random() * 999);
+                        txt.style.left = Math.random() * 100 + '%';
+                        txt.style.top = Math.random() * 100 + '%';
+                        layer.appendChild(txt);
+                    }
+                }
+            });
+        }
+
+        createElements();
+
+        let mouseX = 0, mouseY = 0;
+        let targetX = 0, targetY = 0;
+        
+        window.addEventListener('mousemove', (e) => {
+            mouseX = (e.clientX - window.innerWidth / 2) * 0.5;
+            mouseY = (e.clientY - window.innerHeight / 2) * 0.5;
+        });
+
+        function animateParallax() {
+            targetX += (mouseX - targetX) * 0.05; 
+            targetY += (mouseY - targetY) * 0.05;
+
+            layers.forEach(layer => {
+                const speed = parseFloat(layer.getAttribute('data-speed'));
+                const x = targetX * speed;
+                const y = targetY * speed;
+                layer.style.transform = `translate(${x}px, ${y}px)`;
+            });
+
+            requestAnimationFrame(animateParallax);
+        }
+
+        animateParallax();
+        window.addEventListener('resize', createElements);
+
+        // --- SMART LEAD MODAL LOGIC (ADDED) ---
+        const modal = document.getElementById('lead-modal');
+        const modalContent = modal.querySelector('div');
+
+        function toggleModal(show, source = 'general') {
+            if (show) {
+                document.getElementById('form-source').value = source;
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    modal.classList.remove('opacity-0');
+                    modalContent.classList.remove('scale-95');
+                    modalContent.classList.add('scale-100');
+                }, 10);
+            } else {
+                modal.classList.add('opacity-0');
+                modalContent.classList.remove('scale-100');
+                modalContent.classList.add('scale-95');
+                setTimeout(() => modal.classList.add('hidden'), 300);
+            }
+        }
+
+        async function submitForm(e) {
+            e.preventDefault();
+            const btn = document.getElementById('submit-btn');
+            const loader = document.getElementById('loader');
+            const originalText = btn.firstElementChild.innerText;
+            
+            btn.disabled = true;
+            btn.firstElementChild.innerText = "Processing...";
+            loader.classList.remove('hidden');
+
+            const formData = {
+                name: document.getElementById('lead-name').value,
+                phone: document.getElementById('lead-phone').value,
+                type: document.getElementById('lead-type').value,
+                source: document.getElementById('form-source').value || 'website_modal'
+            };
+
+            try {
+                // 2. ОТПРАВКА НА СЕРВЕР (Порт 8001)
+                const response = await fetch('/api/v1/lead', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                if (response.ok) {
+                    // 3. УСПЕШНАЯ ОТПРАВКА
+                    btn.classList.remove('bg-tech-accent');
+                    btn.classList.add('bg-green-500');
+                    btn.firstElementChild.innerText = "ЗАЯВКА ПРИНЯТА";
+                    loader.classList.add('hidden');
+
+                    setTimeout(() => {
+                        toggleModal(false);
+                        document.getElementById('disys-form').reset();
+                        
+                        // Возвращаем кнопку в исходное состояние
+                        btn.disabled = false;
+                        btn.classList.add('bg-tech-accent');
+                        btn.classList.remove('bg-green-500');
+                        btn.firstElementChild.innerText = originalText;
+
+                        // 4. ПЕРЕНАПРАВЛЕНИЕ В БОТА (STRATEGIC MOVE)
+                        if(confirm("Заявка принята! Хотите получить бонус в нашем Telegram-боте?")) {
+                             window.location.href = "https://t.me/Lidhub_smartbot";
+                        }
+                    }, 1000);
+                } else {
+                    throw new Error('Ошибка сервера');
+                }
+            } catch (error) {
+                console.error('Disys API Error:', error);
+                alert("Ошибка соединения с сервером Disys. Пожалуйста, напишите нам напрямую в Telegram @Lidhub_smartbot");
+                
+                // Возврат кнопки
+                btn.disabled = false;
+                btn.firstElementChild.innerText = originalText;
+                loader.classList.add('hidden');
+            }
+        }
+
+        // INTERCEPT BUTTON CLICKS
+        document.addEventListener("DOMContentLoaded", () => {
+            const ctaButtons = document.querySelectorAll('a[href="#contact"]');
+            ctaButtons.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    let source = 'audit';
+                    if(btn.innerText.includes('START') || btn.closest('.premium-glass')?.innerText.includes('START')) source = 'pack_start';
+                    if(btn.innerText.includes('PRO') || btn.closest('.highlight')?.innerText.includes('PRO')) source = 'pack_pro';
+                    
+                    toggleModal(true, source);
+                });
+            });
+        });
+
+    </script>
+</body>
+</html>

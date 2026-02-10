@@ -1,0 +1,392 @@
+import asyncio
+import logging
+import html
+from contextlib import asynccontextmanager
+from typing import Optional, List, Dict, Any
+
+from fastapi import FastAPI, Depends, BackgroundTasks, HTTPException
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select, delete, and_
+from pydantic import BaseModel
+
+from aiogram import Bot, Dispatcher, Router, F
+from aiogram.types import Message, WebAppInfo, MenuButtonWebApp, InlineKeyboardMarkup, InlineKeyboardButton, CallbackQuery
+from aiogram.enums import ParseMode
+from aiogram.filters import Command
+from aiogram.client.default import DefaultBotProperties
+
+# --- LOCAL IMPORTS ---
+from config import config
+from database import engine, Base, AsyncSessionLocal, get_db, Merchant, Product, Order, Promocode, Banner, Wishlist
+from sheets_service import sheets_service
+
+# Настройка логирования
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger("StoreBox")
+
+# --- LIFESPAN (Запуск и остановка) ---
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # 1. Создаем таблицы, если их нет
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    
+    # 2. Инициализируем базовые данные (Мерчант, Промокоды)
+    async with AsyncSessionLocal() as db:
+        m = await db.get(Merchant, 1)
+        if not m:
+            db.add(Merchant(id=1, name="Disys Store", api_token="main", accent_color="#ff4b8d"))
+        else:
+            m.accent_color = "#ff4b8d"
+            if not m.admin_chat_id and config.ADMIN_IDS:
+                m.admin_chat_id = config.ADMIN_IDS[0]
+        
+        if not (await db.execute(select(Promocode))).scalars().first():
+            db.add(Promocode(merchant_id=1, code="START2026", discount=10))
+            
+        await db.commit()
+
+    asyncio.create_task(run_bot())
+    logger.info("✅ Disys System Online & Ready")
+    yield
+
+# --- Инициализация APP ---
+app = FastAPI(lifespan=lifespan)
+
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"], allow_credentials=True)
+app.mount("/static", StaticFiles(directory="static"), name="static")
+
+bot = Bot(token=config.BOT_TOKEN, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
+dp = Dispatcher()
+router = Router()
+
+# --- BOT HANDLERS (Обработчики Telegram) ---
+
+@router.message(Command("start"))
+async def cmd_start(message: Message):
+    if message.from_user.id in config.ADMIN_IDS:
+        async with AsyncSessionLocal() as db:
+            m = await db.get(Merchant, 1)
+            if m and m.admin_chat_id != message.from_user.id:
+                m.admin_chat_id = message.from_user.id
+                await db.commit()
+    
+    await bot.set_chat_menu_button(
+        chat_id=message.chat.id,
+        menu_button=MenuButtonWebApp(text="🛍 Открыть Магазин", web_app=WebAppInfo(url=f"{config.WEBAPP_URL}/"))
+    )
+    
+    await message.answer(
+        "👋 <b>Добро пожаловать в Disys Digital Store!</b>\n\n"
+        "Мы — экосистема для ваших покупок. Нажмите кнопку <b>«Открыть Магазин»</b> ниже, чтобы начать.",
+        reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+            [InlineKeyboardButton(text="🛍 Перейти к покупкам", web_app=WebAppInfo(url=f"{config.WEBAPP_URL}/"))]
+        ])
+    )
+
+# --- ОБРАБОТКА ЗАКАЗОВ (CONFIRM / COMPLETE / CANCEL) ---
+@router.callback_query(F.data.startswith("order_"))
+async def process_order_action(callback: CallbackQuery):
+    try:
+        parts = callback.data.split("_") 
+        action, order_id = parts[1], int(parts[2])
+    except: return
+
+    async with AsyncSessionLocal() as db:
+        order = await db.get(Order, order_id)
+        if not order:
+            await callback.answer("Заказ не найден", show_alert=True)
+            return
+
+        merchant = await db.get(Merchant, 1)
+        spreadsheet_id = merchant.spreadsheet_id if merchant else None
+        if not spreadsheet_id: spreadsheet_id = config.SPREADSHEET_ID
+        
+        manager_name = callback.from_user.first_name
+        status_text = ""
+        new_kb = None 
+
+        # 1. ПРИНЯТЬ В РАБОТУ -> Показываем кнопку "Завершить"
+        if action == "confirm":
+            order.status = "Processing"
+            status_text = f"✅ <b>Заказ #{order_id} ПРИНЯТ в работу</b>\n👨‍💼 Менеджер: {manager_name}"
+            
+            try: await bot.send_message(order.user_id, f"🥳 <b>Ваш заказ #{order_id} принят!</b>\nМы уже начали его собирать.")
+            except: pass
+            
+            await sheets_service.update_order_status(order_id, "Processing", spreadsheet_id)
+            
+            # Кнопка для финализации
+            new_kb = InlineKeyboardMarkup(inline_keyboard=[[
+                InlineKeyboardButton(text="🏁 Заказ выполнен", callback_data=f"order_complete_{order_id}")
+            ]])
+
+        # 2. ЗАВЕРШИТЬ (НОВОЕ) -> Финал цикла
+        elif action == "complete":
+            order.status = "Completed"
+            status_text = f"🏁 <b>Заказ #{order_id} ВЫПОЛНЕН</b>\n👨‍💼 Менеджер: {manager_name}"
+            
+            try: await bot.send_message(order.user_id, f"🎁 <b>Ваш заказ #{order_id} доставлен!</b>\nСпасибо, что выбрали нас! ❤️")
+            except: pass
+            
+            await sheets_service.update_order_status(order_id, "Completed", spreadsheet_id)
+            new_kb = None # Убираем кнопки
+
+        # 3. ОТМЕНИТЬ
+        elif action == "cancel":
+            order.status = "Canceled"
+            status_text = f"❌ <b>Заказ #{order_id} ОТКЛОНЕН</b>\n👨‍💼 Менеджер: {manager_name}"
+            
+            try: await bot.send_message(order.user_id, f"😔 <b>Заказ #{order_id} был отменен.</b>\nЕсли это ошибка, свяжитесь с поддержкой.")
+            except: pass
+            
+            await sheets_service.update_order_status(order_id, "Canceled", spreadsheet_id)
+            new_kb = None
+
+        else: return
+
+        await db.commit()
+    
+    # Обновляем сообщение у админа
+    try:
+        current_text = callback.message.html_text.split("--------------")[0]
+        await callback.message.edit_text(text=f"{current_text}\n--------------\n{status_text}", reply_markup=new_kb)
+    except: 
+        await callback.message.edit_text(text=status_text, reply_markup=new_kb)
+        
+    await callback.answer()
+
+async def run_bot():
+    dp.include_router(router)
+    await bot.delete_webhook(drop_pending_updates=True)
+    try:
+        logger.info("🤖 Bot polling started")
+        await dp.start_polling(bot)
+    except Exception as e:
+        logger.error(f"Bot Polling Error: {e}")
+
+# --- API MODELS ---
+
+class OrderSchema(BaseModel):
+    user_id: int
+    username: str
+    phone: str
+    payment: str
+    delivery: str
+    cart: list
+    total: int
+    comment: Optional[str] = ""
+    promocode: Optional[str] = None
+
+class PromoCheck(BaseModel):
+    code: str
+
+class WishlistToggle(BaseModel):
+    user_id: int
+    product_id: int
+
+# [ВОССТАНОВЛЕНО] Модель для обновления статуса через API (для будущей админки)
+class OrderStatusUpdate(BaseModel):
+    order_id: int
+    user_id: int
+    status: str
+
+class ProductEditSchema(BaseModel):
+    id: Optional[int] = None
+    user_id: int 
+    name: str
+    price: int
+    category: str
+    image: str 
+    desc: str
+    is_active: bool = True
+    gallery: Optional[List[str]] = [] 
+    video_url: Optional[str] = None
+
+# --- API ROUTES ---
+
+@app.get("/api/init_data")
+async def init_data(user_id: int = 0, db: AsyncSession = Depends(get_db)):
+    try:
+        merchant = await db.get(Merchant, 1)
+        res_p = await db.execute(select(Product))
+        products = res_p.scalars().all()
+        res_b = await db.execute(select(Banner).where(Banner.active == True))
+        banners = res_b.scalars().all()
+        wishlist_ids = []
+        if user_id:
+            res_w = await db.execute(select(Wishlist.product_id).where(Wishlist.user_id == user_id))
+            wishlist_ids = res_w.scalars().all()
+
+        return {
+            "merchant": {
+                "name": merchant.name if merchant else "Disys Store",
+                "color": merchant.accent_color if merchant else "#ff4b8d"
+            },
+            "products": [{
+                "id": p.id, 
+                "name": p.name, 
+                "price": p.price, 
+                "category": p.category, 
+                "image_url": p.image_url, 
+                "desc": p.description,
+                "is_active": True if p.is_active is None else p.is_active,
+                "gallery": p.gallery, 
+                "video_url": p.video_url
+            } for p in products],
+            "banners": [{"id": b.id, "image": b.image_url, "type": b.action_type, "value": b.action_value} for b in banners],
+            "wishlist": wishlist_ids
+        }
+    except Exception as e:
+        logger.error(f"Critical Error in init_data: {e}")
+        return {"merchant": {"name": "Error"}, "products": [], "banners": [], "wishlist": []}
+
+@app.post("/api/wishlist/toggle")
+async def toggle_wishlist(data: WishlistToggle, db: AsyncSession = Depends(get_db)):
+    stmt = select(Wishlist).where(and_(Wishlist.user_id == data.user_id, Wishlist.product_id == data.product_id))
+    existing = (await db.execute(stmt)).scalar_one_or_none()
+    if existing:
+        await db.delete(existing)
+        status = "removed"
+    else:
+        db.add(Wishlist(user_id=data.user_id, product_id=data.product_id))
+        status = "added"
+    await db.commit()
+    return {"status": status}
+
+@app.get("/api/my_orders")
+async def my_orders(user_id: int, db: AsyncSession = Depends(get_db)):
+    try:
+        res = await db.execute(select(Order).where(Order.user_id == user_id).order_by(Order.id.desc()))
+        orders = res.scalars().all()
+        return [{
+            "id": o.id, 
+            "total": o.total_price, 
+            "status": o.status, 
+            "items": o.items_data, 
+            "date": o.created_at.strftime("%d.%m %H:%M") if o.created_at else ""
+        } for o in orders]
+    except: 
+        return []
+
+@app.post("/api/check_promo")
+async def check_promo(data: PromoCheck, db: AsyncSession = Depends(get_db)):
+    res = await db.execute(select(Promocode).where(Promocode.code == data.code.upper(), Promocode.is_active == True))
+    promo = res.scalar_one_or_none()
+    if promo:
+        return {"valid": True, "discount": promo.discount}
+    return {"valid": False}
+
+@app.post("/api/create_order")
+async def create_order(data: OrderSchema, bt: BackgroundTasks, db: AsyncSession = Depends(get_db)):
+    merchant = await db.get(Merchant, 1)
+    items_str = "\n".join([f"▫️ {i['name']} x{i['qty']}" for i in data.cart])
+    full_comment = data.comment
+    if data.promocode:
+        full_comment = f"{data.comment} (Promo: {data.promocode})"
+
+    new_order = Order(
+        merchant_id=1, user_id=data.user_id, total_price=data.total, items_data=items_str,
+        phone=data.phone, payment_method=data.payment, delivery_type=data.delivery,
+        status="New", comment=full_comment, promo_applied=data.promocode
+    )
+    db.add(new_order)
+    await db.commit()
+    await db.refresh(new_order)
+
+    target_sheet = merchant.spreadsheet_id if (merchant and merchant.spreadsheet_id) else config.SPREADSHEET_ID
+    bt.add_task(
+        sheets_service.add_shop_order, 
+        new_order.id, data.user_id, data.username, data.phone, items_str, 
+        data.total, data.payment, data.delivery, None, None, full_comment, target_sheet
+    )
+    
+    try: await bot.send_message(data.user_id, f"🧾 <b>Заказ #{new_order.id} оформлен!</b>\nСумма: {data.total:,} UZS\nОжидайте звонка оператора.")
+    except: pass
+    
+    if merchant and merchant.admin_chat_id:
+        msg = (
+            f"🔥 <b>НОВЫЙ ЗАКАЗ #{new_order.id}</b>\n"
+            f"👤 {data.username} | {data.phone}\n"
+            f"💰 <b>{data.total:,} UZS</b>\n"
+            f"💳 {data.payment} | 🚚 {data.delivery}\n\n"
+            f"{items_str}\n\n"
+            f"💬 <i>{full_comment}</i>"
+        )
+        kb = InlineKeyboardMarkup(inline_keyboard=[[
+            InlineKeyboardButton(text="✅ Принять", callback_data=f"order_confirm_{new_order.id}"),
+            InlineKeyboardButton(text="❌ Отклонить", callback_data=f"order_cancel_{new_order.id}")
+        ]])
+        try: await bot.send_message(merchant.admin_chat_id, msg, reply_markup=kb)
+        except: pass
+
+    return {"status": "ok", "order_id": new_order.id}
+
+@app.post("/api/admin/save_product")
+async def save_product(data: ProductEditSchema, db: AsyncSession = Depends(get_db)):
+    merchant = await db.get(Merchant, 1)
+    if not merchant or merchant.admin_chat_id != data.user_id:
+        raise HTTPException(status_code=403, detail="Access Denied")
+
+    if data.id:
+        prod = await db.get(Product, data.id)
+        if prod:
+            for k,v in data.dict(exclude={'id','user_id'}).items():
+                if k == "image": 
+                    prod.image_url = v
+                else:
+                    setattr(prod, k, v)
+    else:
+        new_prod = Product(
+            merchant_id=1, name=data.name, price=data.price, category=data.category,
+            description=data.desc, image_url=data.image, gallery=data.gallery,
+            video_url=data.video_url, is_active=data.is_active
+        )
+        db.add(new_prod)
+    
+    await db.commit()
+    return {"status": "ok"}
+
+@app.post("/api/admin/delete_product")
+async def delete_product(data: ProductEditSchema, db: AsyncSession = Depends(get_db)):
+    merchant = await db.get(Merchant, 1)
+    if not merchant or merchant.admin_chat_id != data.user_id:
+        raise HTTPException(status_code=403, detail="Access Denied")
+
+    if data.id:
+        prod = await db.get(Product, data.id)
+        if prod: 
+            await db.delete(prod)
+            await db.commit()
+    return {"status": "ok"}
+
+# [ВОССТАНОВЛЕНО] Эндпоинт для обновления статуса через API (если будем делать админку в WebApp)
+@app.post("/api/admin/order_status")
+async def update_order_status(data: OrderStatusUpdate, db: AsyncSession = Depends(get_db)):
+    merchant = await db.get(Merchant, 1)
+    if not merchant or merchant.admin_chat_id != data.user_id:
+        raise HTTPException(status_code=403, detail="Access Denied")
+
+    order = await db.get(Order, data.order_id)
+    if not order:
+        return {"status": "error", "message": "Order not found"}
+    
+    order.status = data.status
+    await db.commit()
+    
+    # Синхронизация с таблицей
+    target_sheet = merchant.spreadsheet_id if merchant.spreadsheet_id else config.SPREADSHEET_ID
+    await sheets_service.update_order_status(data.order_id, data.status, target_sheet)
+    
+    return {"status": "ok"}
+
+@app.get("/")
+async def index():
+    return FileResponse("static/index.html")
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)

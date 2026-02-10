@@ -1,0 +1,22 @@
+services:
+  disys-store:
+    build: .
+    container_name: disys_store_box
+    restart: always
+    ports:
+      # Пробрасываем порт 8000 наружу
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      # КРИТИЧНО: Сохраняем базу данных на хосте, чтобы не потерять заказы при перезапуске
+      - ./data:/app/data
+      # Прокидываем ключи Google
+      - ./google_creds.json:/app/google_creds.json
+      # (Опционально) Прокидываем картинки, если они будут загружаться локально
+      - ./static:/app/static
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
